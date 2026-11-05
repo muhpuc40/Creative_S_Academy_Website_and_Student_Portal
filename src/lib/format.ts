@@ -1,0 +1,19 @@
+const money = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+/** 7000 -> "৳7,000" */
+export function formatTaka(amount: number): string {
+  return `৳${money.format(amount)}`;
+}
+
+/** "2026-11-18" -> "18 Nov 2026" (fixed format, so server and browser match) */
+export function formatDate(value: string | null): string | null {
+  if (!value) return null;
+  const [y, m, d] = value.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d} ${months[m - 1]} ${y}`;
+}
+
+export function cn(...classes: Array<string | false | null | undefined>): string {
+  return classes.filter(Boolean).join(" ");
+}

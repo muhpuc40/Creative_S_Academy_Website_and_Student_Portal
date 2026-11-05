@@ -1,0 +1,78 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { MetaPixel } from "@/components/shared/MetaPixel";
+import { siteConfig } from "@/config/site";
+import { getHomeData } from "@/lib/api/home";
+import "./globals.css";
+
+// Self-hosted fonts (Inter for text, Poppins for headings): no request to Google at build or run time.
+const inter = localFont({
+  src: "../fonts/inter-latin-variable.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+});
+const poppins = localFont({
+  src: [
+    { path: "../fonts/poppins-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/poppins-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/poppins-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+// Defaults for every page. Pages add their own title / canonical with pageMetadata() from "@/lib/seo".
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: { default: `${siteConfig.name} | ${siteConfig.tagline}`, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
+  keywords: [...siteConfig.keywords],
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  category: "education",
+  formatDetection: { telephone: false, email: false, address: false },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Google Search Console: put the code in NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },
+};
+
+export const viewport: Viewport = {
+  themeColor: siteConfig.themeColor,
+};
+
+/**
+ * Root layout, shared by both parts of the app:
+ *   (site)      -> public website      (components/site)
+ *   (dashboard) -> student dashboard   (components/dashboard)
+ */
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { settings } = await getHomeData();
+
+  return (
+    <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        {children}
+        <MetaPixel pixelId={settings.meta_pixel_id} />
+      </body>
+    </html>
+  );
+}
