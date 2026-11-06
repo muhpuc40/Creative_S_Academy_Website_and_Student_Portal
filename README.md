@@ -101,6 +101,23 @@ within a few minutes without a redeploy.
 No data from the API = the popup never shows.
 To test again, clear the site's storage in the browser DevTools (Application tab).
 
+## Hero section
+
+Chosen in the admin panel (Website > Hero settings), decided by `resolveHeroMode()` in `src/lib/hero.ts`:
+
+| Course list | Hero content | Shows |
+|---|---|---|
+| on | off | Course list slider |
+| off | on | Hero content slider (course list if no slide is shown) |
+| off | off | Course list slider (the fallback) |
+| on | on | Hero content slider if it has slides, else the course list. The admin panel never saves this (it is a choice of one); the rule only covers bad data. |
+
+- Both sliders use the auto-slide time from `hero_slider_interval` (`status: false` = no auto-slide).
+  Auto-slide pauses on touch, keyboard focus and while the tab is hidden (not on mouse hover: the hero is full width); with reduced motion it switches slides without animating; one slide = no arrows, dots or auto-slide.
+- Each slide's background: `bg_image` (with a dark shade, white text), `bg_color` (white text on dark colors),
+  both (image on top of the color) or neither (the site's default background).
+- Shared code: `HeroCarousel` + `hooks/useCarousel.ts` (both sliders), `HeroBanner` (one hero content slide).
+
 ## Home API contract — `GET /api/v1/home`
 
 Every part is optional. Send `null` (or leave it out) to hide it.
@@ -109,12 +126,24 @@ Image fields are full URLs (like `thumbnail` in the course API).
 ```json
 {
   "data": {
+    "display": {
+      "default_course_list":  { "status": false, "value": null },
+      "hero_content":         { "status": true,  "value": null },
+      "hero_slider_interval": { "status": true,  "value": 5000 }
+    },
     "hero": {
-      "title": "Build a creative career with real skills",
-      "subtitle": "Live batches, recorded lessons and mentor support.",
-      "image": "https://api.creativesacademy.com/storage/hero/banner.jpg",
-      "button_text": "Explore courses",
-      "button_link": "/courses"
+      "slides": [
+        {
+          "id": 1,
+          "title": "Build a creative career with real skills",
+          "subtitle": "Live batches, recorded lessons and mentor support.",
+          "image": "https://api.creativesacademy.com/storage/hero/banner.jpg",
+          "button_text": "Explore courses",
+          "button_link": "/courses",
+          "bg_color": "#1a1530",
+          "bg_image": null
+        }
+      ]
     },
     "popups": {
       "welcome": {
@@ -144,7 +173,9 @@ Image fields are full URLs (like `thumbnail` in the course API).
 }
 ```
 
-- `hero: null` → the default hero with a slider of all courses.
+- `display`: the switches from the admin panel (Website > Hero settings), by action name.
+  New actions added on the backend arrive here automatically.
+- `hero.slides`: the slides marked "Shown" (Website > Hero content), in slider order.
 - `popups.*.type`: `"image"` (only the image, clickable if `link` is set) or `"design"` (image optional + title + body + button).
 - `corner` is always just an image.
 - `meta_pixel_id`: digits only, otherwise the pixel is not loaded.

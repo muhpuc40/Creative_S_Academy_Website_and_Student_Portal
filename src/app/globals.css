@@ -66,14 +66,14 @@
   }
 }
 
-/* ---- Scrollbar: simple, brand purple ----
+/* ---- Scrollbar: simple, just a brand purple thumb on no background ----
    Chrome, Edge, Safari use ::-webkit-scrollbar; Firefox uses scrollbar-color. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-soft);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   border-radius: 9999px;
@@ -88,14 +88,15 @@
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-brand-purple) var(--color-soft);
+    scrollbar-color: var(--color-brand-purple) transparent;
   }
 }
 
 /* ---- Page scroll area ----
    The page scrolls inside .page-scroll (the whole screen, behind the fixed navbar)
-   instead of the window. That way the navbar sits on top of the scrollbar, and the
-   track starts under the navbar so the thumb is never hidden behind it.
+   instead of the window. On mouse devices its native scrollbar is hidden and
+   <PageScrollbar> draws a thumb that floats over the page instead: no strip beside
+   the content, and the thumb starts under the navbar. Phones keep their native one.
    --nav-h = navbar height incl. its bottom line (SiteNavbar: h-16 / sm:h-[4.5rem] + 1px).
    The dashboard sets its own --nav-h (its topbar is 64px). */
 :root {
@@ -114,8 +115,13 @@
   /* anchor links land below the navbar */
   scroll-padding-top: calc(var(--nav-h) + 1rem);
 }
-.page-scroll::-webkit-scrollbar-track {
-  margin-top: var(--nav-h);
+@media (pointer: fine) {
+  .page-scroll {
+    scrollbar-width: none;
+  }
+  .page-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 body {

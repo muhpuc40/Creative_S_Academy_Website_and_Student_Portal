@@ -1,13 +1,19 @@
-import { HeroBanner } from "./HeroBanner";
+import { HeroContentSlider } from "./HeroContentSlider";
 import { HeroCourseSlider } from "./HeroCourseSlider";
-import type { CourseCard, HeroContent } from "@/types/api";
+import type { HeroMode } from "@/lib/hero";
+import type { CourseCard, HeroSlide } from "@/types/api";
 
-/**
- * Hero decides what to show:
- *  1. The admin set a hero (title/image) in the API  -> HeroBanner
- *  2. No hero from the API                           -> default design: slider of all courses
- */
-export function HeroSection({ hero, courses }: { hero: HeroContent | null; courses: CourseCard[] }) {
-  if (hero) return <HeroBanner hero={hero} />;
-  return <HeroCourseSlider courses={courses} />;
+type Props = {
+  /** Decided by resolveHeroMode() from Website > Hero settings. */
+  mode: HeroMode;
+  slides: HeroSlide[];
+  courses: CourseCard[];
+  /** Auto-slide time in ms, or null for no auto-slide. */
+  intervalMs: number | null;
+};
+
+/** The home page hero: the hero content slider or the course list slider. */
+export function HeroSection({ mode, slides, courses, intervalMs }: Props) {
+  if (mode === "content") return <HeroContentSlider slides={slides} intervalMs={intervalMs} />;
+  return <HeroCourseSlider courses={courses} intervalMs={intervalMs} />;
 }

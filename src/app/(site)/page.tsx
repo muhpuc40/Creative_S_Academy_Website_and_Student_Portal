@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { siteConfig } from "@/config/site";
 import { getCourses, getCoursesByCategory } from "@/lib/api/courses";
 import { getHomeData } from "@/lib/api/home";
+import { resolveHeroMode, sliderInterval } from "@/lib/hero";
 import { organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: `${siteConfig.name} | ${siteConfig.tagline}`, absoluteTitle: true, path: "/" });
@@ -19,15 +20,17 @@ export const metadata = pageMetadata({ title: `${siteConfig.name} | ${siteConfig
  * from the prerendered shell and refreshed in the background.
  *
  * Order: hero -> courses by category -> static sections -> (footer from the layout)
+ * The hero (course list or hero content slider) is chosen in the admin panel: Website > Hero settings.
  */
 export default async function HomePage() {
   const [home, groups] = await Promise.all([getHomeData(), getCoursesByCategory()]);
-  // The course slider is only needed when the API has no hero.
-  const heroCourses = home.hero ? [] : await getCourses({ perPage: 50 });
+  const heroMode = resolveHeroMode(home.display, home.hero.slides);
+  // the course list is only fetched when the hero shows it
+  const heroCourses = heroMode === "courses" ? await getCourses({ perPage: 50 }) : [];
 
   return (
     <>
-      <HeroSection hero={home.hero} courses={heroCourses} />
+      <HeroSection mode={heroMode} slides={home.hero.slides} courses={heroCourses} intervalMs={sliderInterval(home.display)} />
       <CategoryCourses groups={groups} />
       <WhyChooseUs />
       <HowItWorks />

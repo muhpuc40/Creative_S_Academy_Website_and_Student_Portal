@@ -42,13 +42,27 @@ export type Paginated<T> = {
 
 // ---- Home page content (GET /api/v1/home) ----
 
-export type HeroContent = {
+/** One slide of the hero (admin: Website > Hero content). */
+export type HeroSlide = {
+  id: number;
   title: string;
   subtitle: string | null;
   image: string | null;
   button_text: string | null;
   button_link: string | null;
+  /** "#1a1530" or null */
+  bg_color: string | null;
+  /** full image URL or null */
+  bg_image: string | null;
 };
+
+/**
+ * Switches from Website > Hero settings, by action name (backend: App\Enums\DisplayAction).
+ * Known ones are listed; new actions added on the backend arrive here too.
+ */
+export type DisplayActionName = "default_course_list" | "hero_content" | "hero_slider_interval";
+export type DisplaySetting = { status: boolean; value: string | number | null };
+export type DisplaySettings = Partial<Record<DisplayActionName, DisplaySetting>> & Record<string, DisplaySetting | undefined>;
 
 /**
  * Welcome and promo popups can be:
@@ -77,7 +91,8 @@ export type SiteSettings = {
 };
 
 export type HomeData = {
-  hero: HeroContent | null;
+  display: DisplaySettings;
+  hero: { slides: HeroSlide[] };
   popups: {
     welcome: Popup | null;
     promo: Popup | null;

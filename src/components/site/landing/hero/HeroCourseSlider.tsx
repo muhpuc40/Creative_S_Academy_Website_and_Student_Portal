@@ -1,54 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { BackgroundGlow } from "./BackgroundGlow";
+import { HeroCarousel } from "./HeroCarousel";
 import { CoursePrice, discountLabel } from "@/components/site/course/CoursePrice";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, UsersIcon } from "@/components/ui/Icons";
+import { CalendarIcon, UsersIcon } from "@/components/ui/Icons";
 import { routes, siteConfig } from "@/config/site";
 import { cn, formatDate } from "@/lib/format";
 import type { CourseCard } from "@/types/api";
 
-const AUTOPLAY_MS = 5000;
-
 /**
- * Default hero (when the API has no hero): one big full-width card per course,
- * sliding through all courses. Swipe on phones, arrows + dots, auto-play
- * that pauses on hover / touch / focus.
+ * Hero "course list" mode: one big card per course, sliding through all courses.
+ * The auto-slide time comes from Website > Hero settings.
  */
-export function HeroCourseSlider({ courses }: { courses: CourseCard[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = courses.length;
-
-  const goTo = useCallback(
-    (i: number) => {
-      const track = trackRef.current;
-      if (!track || count === 0) return;
-      const next = (i + count) % count;
-      track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
-    },
-    [count],
-  );
-
-  // keep the dots in sync when the user swipes
-  const onScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const i = Math.round(track.scrollLeft / track.clientWidth);
-    if (i !== index) setIndex(i);
-  };
-
-  useEffect(() => {
-    if (paused || count < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => goTo(index + 1), AUTOPLAY_MS);
-    return () => window.clearInterval(id);
-  }, [paused, count, index, goTo]);
-
+export function HeroCourseSlider({ courses, intervalMs }: { courses: CourseCard[]; intervalMs: number | null }) {
   return (
     <section className="relative overflow-hidden bg-soft pb-12 pt-24 sm:pt-28">
       <BackgroundGlow />
@@ -58,55 +25,18 @@ export function HeroCourseSlider({ courses }: { courses: CourseCard[] }) {
           {siteConfig.name}: {siteConfig.tagline}
         </h1>
 
-        {count === 0 ? (
+        {courses.length === 0 ? (
           <EmptyHero />
         ) : (
-          <div
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Our courses"
-            className="relative"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={() => setPaused(true)}
-            onFocusCapture={() => setPaused(true)}
-            onBlurCapture={() => setPaused(false)}
-          >
-            <div ref={trackRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto scroll-smooth">
-              {courses.map((course, i) => (
-                <div
-                  key={course.id}
-                  className="w-full shrink-0 snap-center"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${count}`}
-                  aria-hidden={i !== index}
-                  inert={i !== index}
-                >
-                  <HeroSlide course={course} priority={i === 0} />
-                </div>
-              ))}
-            </div>
-
-            {count > 1 && (
-              <>
-                <SlideArrow side="left" onClick={() => goTo(index - 1)} />
-                <SlideArrow side="right" onClick={() => goTo(index + 1)} />
-                <div className="mt-6 flex justify-center gap-2">
-                  {courses.map((course, i) => (
-                    <button
-                      key={course.id}
-                      type="button"
-                      onClick={() => goTo(i)}
-                      aria-label={`Show ${course.title}`}
-                      aria-current={i === index}
-                      className={cn("h-2 rounded-full transition-all", i === index ? "bg-brand-gradient w-8" : "w-2 bg-brand/25 hover:bg-brand/50")}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <HeroCarousel
+            label="Our courses"
+            variant="card"
+            intervalMs={intervalMs}
+            slideLabels={courses.map((c) => c.title)}
+            slides={courses.map((course, i) => (
+              <HeroSlide key={course.id} course={course} priority={i === 0} />
+            ))}
+          />
         )}
       </Container>
     </section>
@@ -169,22 +99,6 @@ function HeroSlide({ course, priority }: { course: CourseCard; priority: boolean
         )}
       </div>
     </article>
-  );
-}
-
-function SlideArrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={side === "left" ? "Previous course" : "Next course"}
-      className={cn(
-        "absolute top-[calc(50%-1.5rem)] hidden size-12 place-items-center rounded-full border border-line bg-white text-ink shadow-lg transition hover:text-brand md:grid",
-        side === "left" ? "-left-4 xl:-left-6" : "-right-4 xl:-right-6",
-      )}
-    >
-      {side === "left" ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-    </button>
   );
 }
 

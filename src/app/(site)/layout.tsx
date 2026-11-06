@@ -1,3 +1,4 @@
+import { PageScrollbar } from "@/components/shared/PageScrollbar";
 import { LoginDrawer } from "@/components/site/common/LoginDrawer";
 import { WhatsAppButton } from "@/components/site/common/WhatsAppButton";
 import { SiteFooter } from "@/components/site/layout/SiteFooter";
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <main>{children}</main>
         <SiteFooter categories={groups.map((g) => g.category)} />
       </div>
+      <PageScrollbar />
       <WhatsAppButton number={settings.whatsapp_number} message={settings.whatsapp_message} />
       <LoginDrawer />
     </SiteUIProvider>

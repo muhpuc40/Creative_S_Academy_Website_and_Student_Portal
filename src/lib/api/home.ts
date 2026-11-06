@@ -1,9 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { apiGet } from "./client";
-import type { CornerPopup, HeroContent, HomeData, Popup, SiteSettings } from "@/types/api";
+import type { CornerPopup, DisplaySettings, HeroSlide, HomeData, Popup, SiteSettings } from "@/types/api";
 
 /**
- * Home page content: hero, the 3 popups and site settings (pixel, WhatsApp).
+ * Home page content: display switches, hero slides, the 3 popups and site settings (pixel, WhatsApp).
  * Cached for a few minutes, so the API is not hit on every visit.
  * Anything missing comes back as null, and the UI then hides it or shows the default.
  */
@@ -27,8 +27,11 @@ function normalizeHome(data: unknown): HomeData {
   const d = isObj(data) ? data : {};
   const popups = isObj(d.popups) ? d.popups : {};
 
+  const hero = isObj(d.hero) ? d.hero : {};
+
   return {
-    hero: toHero(d.hero),
+    display: toDisplay(d.display),
+    hero: { slides: Array.isArray(hero.slides) ? hero.slides.map(toSlide).filter((s): s is HeroSlide => s !== null) : [] },
     popups: {
       welcome: toPopup(popups.welcome),
       promo: toPopup(popups.promo),
@@ -38,15 +41,34 @@ function normalizeHome(data: unknown): HomeData {
   };
 }
 
-function toHero(v: unknown): HeroContent | null {
+function toSlide(v: unknown): HeroSlide | null {
   if (!isObj(v) || !str(v.title)) return null;
+  const color = str(v.bg_color);
   return {
+    id: typeof v.id === "number" ? v.id : 0,
     title: str(v.title)!,
     subtitle: str(v.subtitle),
     image: str(v.image),
     button_text: str(v.button_text),
     button_link: str(v.button_link),
+    bg_color: color && /^#[0-9a-f]{6}$/i.test(color) ? color : null, // never put unchecked text into a style
+    bg_image: str(v.bg_image),
   };
+}
+
+/** Every {status, value} the API sends, by action name. Unknown actions are kept as they are. */
+function toDisplay(v: unknown): DisplaySettings {
+  if (!isObj(v)) return {};
+  const display: DisplaySettings = {};
+  for (const [name, setting] of Object.entries(v)) {
+    if (!isObj(setting)) continue;
+    const value = setting.value;
+    display[name] = {
+      status: setting.status === true,
+      value: typeof value === "number" || typeof value === "string" ? value : null,
+    };
+  }
+  return display;
 }
 
 function toPopup(v: unknown): Popup | null {
