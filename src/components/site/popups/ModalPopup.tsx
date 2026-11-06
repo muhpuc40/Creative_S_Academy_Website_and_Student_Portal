@@ -15,7 +15,7 @@ export function ModalPopup({ popup, label, onClose }: { popup: Popup; label: str
   };
 
   return (
-    <Modal open onClose={onClose} label={label} className={popup.type === "image" ? "max-w-xl bg-transparent shadow-none" : "max-w-lg"}>
+    <Modal open onClose={onClose} label={label} className={popup.type === "image" ? "max-w-xl bg-transparent" : "max-w-lg bg-white shadow-2xl"}>
       {popup.type === "image" ? <ImageOnly popup={popup} onClick={onClick} /> : <Designed popup={popup} onClick={onClick} onClose={onClose} />}
     </Modal>
   );

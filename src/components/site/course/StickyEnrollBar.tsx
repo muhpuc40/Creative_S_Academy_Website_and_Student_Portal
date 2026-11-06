@@ -15,12 +15,10 @@ type Props = {
 };
 
 /**
- * Bottom bar for the course details page: price + ENROLL NOW.
- * Not used on the landing page. Drop it into the course details page later:
- *   <StickyEnrollBar course={course} />
+ * Bottom bar of the course details page (phones and tablets): price + ENROLL NOW.
  *
  * It sets the CSS variable --sticky-bar-h on <html>, so floating buttons
- * (WhatsApp, corner popup) move up and are not covered by the bar.
+ * (WhatsApp, corner popup) move up and the page's end (footer) is not covered by the bar.
  */
 export function StickyEnrollBar({ course, href }: Props) {
   const barRef = useRef<HTMLDivElement>(null);

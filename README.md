@@ -27,6 +27,8 @@ src/
     (site)/                 PUBLIC WEBSITE (navbar + footer)
       layout.tsx            SiteNavbar, SiteFooter, WhatsApp button, Login drawer
       page.tsx              Landing page
+      courses/page.tsx      /courses, ?category=..., ?q=... (see "Course pages")
+      courses/[slug]/       course details page + its share image (opengraph-image.tsx)
     (dashboard)/            STUDENT DASHBOARD (sidebar + topbar), never indexed
       layout.tsx
       dashboard/page.tsx    /dashboard (placeholder)
@@ -35,16 +37,18 @@ src/
     not-found.tsx  globals.css
   components/
     site/                   only used by the public website
-      layout/               SiteNavbar, SiteFooter, AllCoursesMenu, search/SearchBox
+      layout/               SiteNavbar, CategoryBar, SiteFooter, AllCoursesMenu, search/SearchBox
       landing/              hero/, courses/, static/
+      courses/              /courses page parts: CoursesHeader, CourseGrid, NoCourses
       course/               CourseCard, CoursePrice, StickyEnrollBar
+        details/            course details page sections (hero, enroll card, curriculum ...)
       popups/               PopupManager, ModalPopup, CornerPopup
       common/               WhatsAppButton, LoginDrawer
       SiteUIProvider.tsx    opens/closes the login drawer
     dashboard/              only used by the student dashboard
       layout/               DashboardShell, DashboardSidebar, DashboardTopbar
     shared/                 used by both: Logo, MetaPixel, JsonLd
-    ui/                     small building blocks: Button, Container, Modal, Icons ...
+    ui/                     small building blocks: Button, Container, Modal, Breadcrumbs, Icons ...
   hooks/
     useOverlay.ts           Esc-to-close + page scroll lock for modals, drawers and menus
   config/
@@ -53,6 +57,7 @@ src/
   lib/
     api/                    client.ts, home.ts, courses.ts
     seo.ts                  pageMetadata(), JSON-LD helpers
+    course.ts               course page numbers: totals, duration, countdown target
     pixel.ts storage.ts format.ts
   types/api.ts
   fonts/                    self-hosted Inter + Poppins
@@ -65,24 +70,47 @@ src/
   and the scrollbar track starts under the navbar.
 - Website: the box is in `app/(site)/layout.tsx`. Dashboard: in `DashboardShell.tsx` (topbar 64px).
 - `--nav-h` in `globals.css` = navbar height. If you change the navbar height, change it too.
+- The navbar hides on scroll down. While hidden it sets `data-nav-hidden` on `<html>`; the
+  `sticky-under-nav` utility (globals.css) makes a sticky element move up into its place.
 
 ## SEO
 
 - Every page: `export const metadata = pageMetadata({ title, description, path })` from `@/lib/seo`
   (title, description, canonical URL, Open Graph, Twitter card).
 - `/opengraph-image`: the website share image, used by every page without its own.
-- `/sitemap.xml`: only real pages. Turn on `INCLUDE.coursesPage` / `INCLUDE.coursePages`
-  in `src/app/sitemap.ts` when those pages are built.
+- `/sitemap.xml`: home, `/courses`, every category and every published course.
 - `/robots.txt`: blocks `/dashboard`, `/checkout`, `/api/`. Set `NEXT_PUBLIC_NOINDEX=true`
   on a staging server to block everything.
-- JSON-LD (EducationalOrganization + WebSite) on the home page.
+- JSON-LD: EducationalOrganization + WebSite (with a site search box) on the home page;
+  BreadcrumbList + ItemList on `/courses`; Course (price, batches, rating) + BreadcrumbList on a course page.
 - Google Search Console: put the verification code in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`.
-- Later, for course pages: course JSON-LD + a per-course share image (see the TODO at the end of `src/lib/seo.ts`).
+- Course pages have their own share image: `app/(site)/courses/[slug]/opengraph-image.tsx`
+  (title, category, price, next batch, thumbnail). Pass `image: null` to `pageMetadata()` for such pages.
 
 ## Search
 
 The navbar search calls `GET /api/v1/courses?q=...` (course title search, added to the Laravel API).
-Enter opens `/courses?q=...` (results page not built yet). Recent searches are kept in localStorage.
+Enter opens `/courses?q=...` (results page, not indexed). Recent searches are kept in localStorage.
+
+## Course pages
+
+| URL | Shows |
+|-----|-------|
+| `/courses` | every category with its courses (4 per row) |
+| `/courses?category=graphic-design` | only that category (unknown slug: 404 page) |
+| `/courses?q=react` | search results |
+| `/courses/react-nextjs-mastery` | one course (API: `GET /api/v1/courses/{slug}`) |
+
+- On `/courses` the category tabs (`CategoryBar`) float in the middle under the navbar and stay
+  in view while you scroll (they move up when the navbar hides).
+- Course pages are prerendered at build time (`generateStaticParams`); a course added later is
+  rendered on its first visit and then cached. Sections without data are left out.
+- The slug is URL data, so the course content is inside `<Suspense>` (`CourseSkeleton` while it
+  loads): navigation to a course is instant, as Cache Components requires.
+- Course page: hero, enroll card (preview video, price, countdown to the last enroll day,
+  seats, Enroll / Share, what is included), section tabs, what you'll learn, curriculum
+  (stages + modules, free preview videos), batches, fee and installments, reviews, FAQ,
+  related courses, and a bottom Enroll bar on phones.
 
 ## Caching
 
@@ -183,7 +211,5 @@ Image fields are full URLs (like `thumbnail` in the course API).
 
 ## Not built yet
 
-- All courses page (`/courses`, also `?category=` and `?q=`).
-- Course details page (`/courses/{slug}`): `StickyEnrollBar` is ready for it. The API needs a "find by slug" endpoint.
 - Auth: the Login drawer is UI only.
 - Student panel, checkout and payment pages.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
+import { routes, siteConfig } from "@/config/site";
+import type { CourseCard, CourseDetail } from "@/types/api";
 
 /** "/courses" -> "https://creativesacademy.com/courses" */
 export function absoluteUrl(path = "/"): string {
@@ -21,8 +22,11 @@ type PageSeo = {
   path: string;
   /** Use the title as is, without the " | Creative S Academy" suffix. */
   absoluteTitle?: boolean;
-  /** Custom share image (default: the website image from app/opengraph-image.tsx). */
-  image?: { url: string; width?: number; height?: number; alt?: string };
+  /**
+   * Custom share image (default: the website image from app/opengraph-image.tsx).
+   * null = the page has its own opengraph-image.tsx file, which Next adds by itself.
+   */
+  image?: { url: string; width?: number; height?: number; alt?: string } | null;
   noIndex?: boolean;
 };
 
@@ -33,7 +37,8 @@ type PageSeo = {
  * For dynamic pages (a course), call it inside generateMetadata().
  */
 export function pageMetadata({ title, description = siteConfig.description, path, absoluteTitle, image = defaultShareImage, noIndex }: PageSeo): Metadata {
-  // A page's openGraph replaces the parent's, so the share image is always set here.
+  // A page's openGraph replaces the parent's, so the share image is always set here
+  // (unless the page has its own opengraph-image file; X then uses that og:image too).
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -45,13 +50,13 @@ export function pageMetadata({ title, description = siteConfig.description, path
       url: path,
       title,
       description,
-      images: [image],
+      ...(image && { images: [image] }),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image.url],
+      ...(image && { images: [image.url] }),
     },
     ...(noIndex && { robots: { index: false, follow: false } }),
   };
@@ -82,12 +87,79 @@ export function websiteJsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     inLanguage: "en",
-    // TODO: when the /courses?q= results page exists, add a SearchAction here
-    // so Google can show a search box for the site.
+    // lets Google show a search box for the site (the /courses?q= results page)
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: absoluteUrl(`${routes.courses}?q={search_term_string}`) },
+      "query-input": "required name=search_term_string",
+    },
   };
 }
 
-// TODO (course details page, later):
-// - courseJsonLd(course): schema.org "Course" with provider, offers (price in BDT), hasCourseInstance (batch dates)
-// - app/(site)/courses/[slug]/opengraph-image.tsx: share image with the course title + thumbnail + price
-// - generateMetadata() in the course page using pageMetadata({ title: course.title, path: routes.course(course), image })
+/** Breadcrumb trail for Google ("Home › Courses › Design"). Pass the same items as <Breadcrumbs>. */
+export function breadcrumbJsonLd(items: { label: string; href?: string }[], currentPath: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.label,
+      item: absoluteUrl(item.href ?? currentPath),
+    })),
+  };
+}
+
+/** A list of courses (the /courses pages): each links to its details page. */
+export function courseListJsonLd(courses: CourseCard[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: courses.map((course, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(routes.course(course)),
+      name: course.title,
+    })),
+  };
+}
+
+/** schema.org "Course": provider, price in BDT, upcoming batches and the rating (only when there are reviews). */
+export function courseJsonLd(course: CourseDetail, description: string) {
+  const url = absoluteUrl(routes.course(course));
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description,
+    url,
+    ...(course.thumbnail && { image: course.thumbnail }),
+    inLanguage: "en",
+    ...(course.level && { educationalLevel: course.level }),
+    ...(course.category && { about: course.category.name }),
+    provider: { "@type": "EducationalOrganization", name: siteConfig.name, sameAs: siteConfig.url },
+    ...(course.price && {
+      offers: {
+        "@type": "Offer",
+        category: course.price.final > 0 ? "Paid" : "Free",
+        price: course.price.final,
+        priceCurrency: "BDT",
+        availability: "https://schema.org/InStock",
+        url,
+      },
+    }),
+    ...(course.upcoming_batches.length > 0 && {
+      hasCourseInstance: course.upcoming_batches.map((batch) => ({
+        "@type": "CourseInstance",
+        name: batch.name,
+        courseMode: "Online",
+        ...(batch.start_date && { startDate: batch.start_date }),
+        ...(batch.approx_end_date && { endDate: batch.approx_end_date }),
+        ...(batch.instructor && { instructor: { "@type": "Person", name: batch.instructor.name } }),
+      })),
+    }),
+    ...(course.rating.count > 0 && {
+      aggregateRating: { "@type": "AggregateRating", ratingValue: course.rating.avg, ratingCount: course.rating.count, bestRating: 5 },
+    }),
+  };
+}

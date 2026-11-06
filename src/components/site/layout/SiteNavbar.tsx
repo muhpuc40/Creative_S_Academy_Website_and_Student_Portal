@@ -18,6 +18,8 @@ import type { CategoryWithCourses } from "@/lib/api/courses";
  * - Hides on scroll down, comes back on scroll up.
  * - Search (phones: slides down from the top), "All courses" (desktop: full-width menu,
  *   phones: sidebar from the left) and Login (sidebar from the right).
+ * - Sets data-nav-hidden on <html> while hidden, so sticky parts of a page can move
+ *   up into its place (see the sticky-under-nav utility in globals.css).
  */
 export function SiteNavbar({ groups }: { groups: CategoryWithCourses[] }) {
   const { openLogin } = useSiteUI();
@@ -58,6 +60,10 @@ export function SiteNavbar({ groups }: { groups: CategoryWithCourses[] }) {
   }, []);
 
   const isHidden = hidden && !menuOpen && !searchOpen;
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-nav-hidden", isHidden);
+  }, [isHidden]);
 
   // the menu: Esc closes it and the page behind does not scroll (the search handles its own Esc)
   const closeMenu = useCallback(() => setMenuOpen(false), []);

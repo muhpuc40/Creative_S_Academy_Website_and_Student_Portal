@@ -59,6 +59,17 @@
   }
 }
 
+/* Sticky element under the fixed navbar: moves up to the top while the navbar is hidden
+   (SiteNavbar sets data-nav-hidden on <html>). Add a gap with --sticky-gap if needed. */
+@utility sticky-under-nav {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--sticky-gap, 0px));
+  transition: top 0.3s;
+  :root[data-nav-hidden] & {
+    top: var(--sticky-gap, 0px);
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -114,6 +125,8 @@
   scroll-behavior: smooth;
   /* anchor links land below the navbar */
   scroll-padding-top: calc(var(--nav-h) + 1rem);
+  /* room for the course page's bottom enroll bar (StickyEnrollBar sets it) */
+  padding-bottom: var(--sticky-bar-h, 0px);
 }
 @media (pointer: fine) {
   .page-scroll {

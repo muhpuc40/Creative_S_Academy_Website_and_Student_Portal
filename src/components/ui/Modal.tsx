@@ -32,7 +32,8 @@ export function Modal({ open, onClose, label, className, children }: ModalProps)
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={cn("relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl", className)}
+        // className replaces the default width, background and shadow (two max-w-* classes would clash)
+        className={cn("relative max-h-[90vh] w-full overflow-y-auto rounded-2xl", className ?? "max-w-lg bg-white shadow-2xl")}
       >
         <button
           ref={closeRef}

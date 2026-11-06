@@ -45,11 +45,10 @@ export const siteConfig = {
  */
 export const routes = {
   home: "/",
-  courses: "/courses", // not built
-  category: (slug: string) => `/courses?category=${encodeURIComponent(slug)}`, // not built
-  search: (q: string) => `/courses?q=${encodeURIComponent(q)}`, // not built
-  // Slug URLs are better for SEO. The course page will need a "find by slug" API.
-  course: (course: { slug: string }) => `/courses/${course.slug}`, // not built
+  courses: "/courses",
+  category: (slug: string) => `/courses?category=${encodeURIComponent(slug)}`,
+  search: (q: string) => `/courses?q=${encodeURIComponent(q)}`,
+  course: (course: { slug: string }) => `/courses/${course.slug}`,
   enroll: (course: { id: number }) => `/checkout?course=${course.id}`, // not built
   dashboard: "/dashboard",
 } as const;

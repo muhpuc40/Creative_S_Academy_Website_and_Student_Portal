@@ -35,6 +35,59 @@ export type CourseCard = {
   batch: CourseBatch | null;
 };
 
+// ---- Course details page (GET /api/v1/courses/{slug}) ----
+
+/** Lesson kinds inside a module (backend: App\Enums\ItemType). */
+export type CourseItemType = "recorded" | "live" | "resources" | "assignment" | "exam";
+
+export type CourseInstructor = { name: string; designation: string | null; avatar: string | null };
+
+/** An upcoming batch on the details page: also has its end date and instructor. */
+export type CourseDetailBatch = CourseBatch & {
+  approx_end_date: string | null;
+  instructor: CourseInstructor | null;
+};
+
+export type CoursePreview = { name: string; thumbnail: string | null; url: string };
+
+export type CourseModule = {
+  title: string;
+  week: number | null;
+  objective: string | null;
+  /** how many items of each kind, e.g. { recorded: 2, live: 1 } */
+  items: Partial<Record<CourseItemType, number>>;
+  /** free preview videos of this module */
+  previews: CoursePreview[];
+};
+
+/** One stage of the curriculum (Beginning, Intermediate...) with its modules. */
+export type CourseStage = {
+  title: string;
+  description: string | null;
+  duration_days: number | null;
+  modules: CourseModule[];
+};
+
+export type CourseDetail = {
+  id: number;
+  title: string;
+  slug: string;
+  description: string | null;
+  thumbnail: string | null;
+  preview_video: string | null;
+  level: string | null;
+  category: { id: number; name: string; slug: string } | null;
+  price: CoursePrice | null;
+  /** each installment and when it is due */
+  payment_plan: { name: string; amount: number; due: string }[];
+  upcoming_batches: CourseDetailBatch[];
+  learning_outcomes: string[];
+  curriculum: CourseStage[];
+  faqs: { question: string; answer: string }[];
+  rating: { avg: number; count: number };
+  reviews: { name: string | null; rating: number; comment: string | null; date: string | null }[];
+};
+
 export type Paginated<T> = {
   data: T[];
   meta: { page: number; last_page: number; per_page: number; total: number };

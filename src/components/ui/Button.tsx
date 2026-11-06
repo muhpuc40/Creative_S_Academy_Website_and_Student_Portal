@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/format";
 
-type Variant = "primary" | "outline" | "ghost" | "white";
+type Variant = "primary" | "outline" | "ghost" | "white" | "glass";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -9,6 +9,8 @@ const variants: Record<Variant, string> = {
   outline: "border border-brand text-brand hover:bg-soft",
   ghost: "text-ink hover:bg-soft",
   white: "bg-white text-brand-purple hover:bg-soft",
+  /** on dark backgrounds */
+  glass: "text-white ring-1 ring-inset ring-white/25 hover:bg-white/10",
 };
 
 const sizes: Record<Size, string> = {

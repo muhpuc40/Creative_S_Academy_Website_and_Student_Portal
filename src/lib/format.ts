@@ -17,3 +17,14 @@ export function formatDate(value: string | null): string | null {
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }
+
+/** "Imran Hossain" -> "IH" (avatar placeholders) */
+export function initials(name: string | null): string {
+  const letters = (name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+  return letters || "?";
+}
