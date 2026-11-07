@@ -17,7 +17,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <DashboardSidebar open={menuOpen} onClose={closeMenu} />
       <DashboardTopbar onMenu={() => setMenuOpen(true)} />
       {/* same scroll setup as the website: the page scrolls behind the fixed topbar (64px) */}
-      <div id="page-scroll" className="page-scroll bg-[#f6f5fa] pt-16 [--nav-h:64px] lg:pl-64">
+      <div id="page-scroll" className="page-scroll bg-[#f6f5fa] pt-16 [--nav-h:4rem] lg:pl-64">
         <main className="p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
       <PageScrollbar />

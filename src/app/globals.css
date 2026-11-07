@@ -65,11 +65,12 @@
 }
 
 /* Sticky element under the fixed navbar: moves up to the top while the navbar is hidden
-   (SiteNavbar sets data-nav-hidden on <html>). Add a gap with --sticky-gap if needed. */
+   (SiteNavbar sets data-nav-hidden on <html>). Add a gap with --sticky-gap if needed.
+   It moves with the same duration and curve as the navbar's slide, so no gap opens between them. */
 @utility sticky-under-nav {
   position: sticky;
   top: calc(var(--nav-h) + var(--sticky-gap, 0px));
-  transition: top 0.3s;
+  transition: top 0.3s var(--default-transition-timing-function);
   :root[data-nav-hidden] & {
     top: var(--sticky-gap, 0px);
   }
@@ -110,17 +111,24 @@
 
 /* ---- Page scroll area ----
    The page scrolls inside .page-scroll (the whole screen, behind the fixed navbar)
-   instead of the window. On mouse devices its native scrollbar is hidden and
+   instead of the window. Its native scrollbar is hidden (on every device) and
    <PageScrollbar> draws a thumb that floats over the page instead: no strip beside
-   the content, and the thumb starts under the navbar. Phones keep their native one.
+   the content, and the thumb starts under the navbar.
    --nav-h = navbar height incl. its bottom line (SiteNavbar: h-16 / sm:h-[4.5rem] + 1px).
-   The dashboard sets its own --nav-h (its topbar is 64px). */
+   In rem like the navbar, so both grow together with a larger browser font size.
+   Registered as a length, so scripts read it in px (PageScrollbar).
+   The dashboard sets its own --nav-h (its topbar is h-16). */
+@property --nav-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 :root {
-  --nav-h: 65px;
+  --nav-h: calc(4rem + 1px);
 }
 @media (min-width: 40rem) {
   :root {
-    --nav-h: 73px;
+    --nav-h: calc(4.5rem + 1px);
   }
 }
 .page-scroll {
@@ -132,14 +140,10 @@
   scroll-padding-top: calc(var(--nav-h) + 1rem);
   /* room for the course page's bottom enroll bar (StickyEnrollBar sets it) */
   padding-bottom: var(--sticky-bar-h, 0px);
+  scrollbar-width: none;
 }
-@media (pointer: fine) {
-  .page-scroll {
-    scrollbar-width: none;
-  }
-  .page-scroll::-webkit-scrollbar {
-    display: none;
-  }
+.page-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 body {

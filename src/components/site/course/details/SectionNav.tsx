@@ -52,7 +52,7 @@ export function SectionNav({ sections }: { sections: PageSection[] }) {
   if (sections.length < 2) return null;
 
   return (
-    <nav aria-label="On this page" className="sticky-under-nav z-30 -mx-4 border-b border-line bg-white/95 backdrop-blur sm:mx-0">
+    <nav aria-label="On this page" className="sticky-under-nav z-30 -mx-4 border-b border-line bg-white sm:mx-0">
       <div ref={rowRef} className="no-scrollbar flex gap-1 overflow-x-auto px-4 sm:px-0">
         {sections.map(({ id, label }) => (
           <a

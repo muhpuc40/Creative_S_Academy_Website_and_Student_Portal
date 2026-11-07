@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The page scrollbar for mouse devices: a purple thumb floating over the page.
+ * The page scrollbar, the same on every device: a purple thumb floating over the page.
  *
- * A native scrollbar always takes its own strip of the screen, and next to a colored
- * section that strip shows up as a white line. So on mouse devices the native one is
- * hidden (see .page-scroll in globals.css) and this thumb is drawn instead. It starts
- * under the navbar (--nav-h) and can be dragged. Wheel, keyboard and touch scrolling stay native.
- * Phones and tablets keep their own scrollbar, which already floats over the page.
+ * A native scrollbar takes its own strip of the screen (a white line next to a colored
+ * section) or, on phones, runs up behind the navbar. So the native one is hidden
+ * (see .page-scroll in globals.css) and this thumb is drawn instead. It moves between the
+ * navbar (--nav-h) and the course page's bottom Enroll bar (--sticky-bar-h), and can be dragged
+ * with the mouse or a finger. Wheel, keyboard and touch scrolling of the page stay native.
  */
 export function PageScrollbar() {
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -19,11 +19,12 @@ export function PageScrollbar() {
     const thumb = thumbRef.current;
     if (!box || !thumb) return;
 
-    const navHeight = () => parseFloat(getComputedStyle(box).getPropertyValue("--nav-h")) || 0;
+    const cssPx = (name: string) => parseFloat(getComputedStyle(box).getPropertyValue(name)) || 0;
+    const navHeight = () => cssPx("--nav-h");
 
-    // track = the screen height under the navbar; the thumb moves inside it
+    // track = the screen height between the navbar and the bottom bar; the thumb moves inside it
     const measure = () => {
-      const track = box.clientHeight - navHeight();
+      const track = box.clientHeight - navHeight() - cssPx("--sticky-bar-h");
       const scrollable = box.scrollHeight - box.clientHeight;
       const height = Math.max((track * box.clientHeight) / box.scrollHeight, 40);
       return { track, scrollable, height };
@@ -77,7 +78,8 @@ export function PageScrollbar() {
     <div
       ref={thumbRef}
       aria-hidden
-      className="pointer-fine:block fixed top-0 right-0.5 z-30 hidden w-2 cursor-default touch-none rounded-full bg-brand-purple/80 transition-colors hover:bg-brand"
+      // the ::before strip makes it easier to grab with a finger without making it look wider
+      className="fixed top-0 right-0.5 z-30 w-2 cursor-default touch-none rounded-full bg-brand-purple/80 transition-colors before:absolute before:inset-y-0 before:-left-3 before:-right-0.5 hover:bg-brand"
       style={{ visibility: "hidden" }}
     />
   );
