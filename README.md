@@ -114,20 +114,49 @@ Enter opens `/courses?q=...` (results page, not indexed). Recent searches are ke
 
 ## Caching
 
-API data is cached with `"use cache"` + `cacheLife("minutes")`, so the landing page is
-prerendered and refreshed in the background (about every minute). Admin changes show up
-within a few minutes without a redeploy.
+API data is cached with `"use cache"` + `cacheLife("minutes")`, so pages are prerendered
+and refreshed in the background (about every minute). Admin changes show up within a few
+minutes without a redeploy.
+
+Layouts never `await` API data at the top. Each part that needs data (navbar, footer, WhatsApp
+button, popups, Meta Pixel) is a small async component inside its own `<Suspense>`, with the
+same part without data as the fallback. Otherwise, once the cache goes stale, Next.js dev
+shows "encountered uncached data during prerendering or a navigation" for the layout.
+
+### API requests (`src/lib/api/`)
+
+| Loader | Requests | Used by |
+|--------|----------|---------|
+| `getHomeData()` | `GET /home` | root + site layout (settings), home page (hero, display) |
+| `getCatalog()` | `GET /categories` (every category with its published courses) | every course list: navbar menu, footer, home, `/courses`, a category, search results, related courses, sitemap |
+| `getCourse(slug)` | `GET /courses/{slug}` | course page + its share image |
+| `getPopups()` | `GET /popups` | site layout (popups on every page) |
+
+So a page costs the API 3 requests (4 on a course page), however many categories there are.
+`getCoursesByCategory()`, `getCategoryCourses()`, `searchCourses()` and `getRelatedCourses()` work
+on the cached catalog in memory. Only the navbar's live search calls the API from the browser.
+
+A failed API answer is cached for a few seconds only (`RETRY_SOON` in `client.ts`), so a short
+Laravel hiccup does not leave the site empty for minutes.
 
 ## Popups
 
-| Popup   | Shows when                                   | Remembered in    |
-|---------|----------------------------------------------|------------------|
-| Welcome | first visit only                             | localStorage     |
-| Promo   | once per browser session (not in the same session as Welcome) | sessionStorage |
-| Corner  | after a few seconds, until closed (per session); waits until a modal is closed | sessionStorage |
+Made in the admin panel (Website > Popups), loaded once per page by the site layout
+(`getPopups()` → `GET /api/v1/popups`) and shown by `PopupManager` on every page of the site.
 
-No data from the API = the popup never shows.
-To test again, clear the site's storage in the browser DevTools (Application tab).
+| Setting | What it does |
+|---------|--------------|
+| Kind | **Modal** (image optional + title + text + button, in the middle) or **Corner** (small image bottom-left, optional link) |
+| Pages | `*` every page · `/` home only · `/courses/*` every page under /courses (not /courses itself) · `/courses/ui-ux` that page |
+| Delay | seconds after the visitor **arrived on the site**; changing pages does not restart it |
+| How often | `once` (first time ever = the welcome popup) · `per_visit` (once per visit) · `daily` (once a day) · `always` (every page) |
+| Order | on each page the first matching modal and the first matching corner popup win |
+
+- One modal at a time; the corner popup waits while a modal is open.
+- A popup counts as seen when it appears. The rules are in `src/lib/popups.ts`.
+- Memory in the browser: localStorage `csa:popups-seen` (day each popup was last shown) and
+  sessionStorage `csa:visit` (when this visit started, popups shown in it). A visit = the browser tab's session.
+- To test again, clear the site's storage in DevTools (Application tab).
 
 ## Hero section
 
@@ -173,25 +202,6 @@ Image fields are full URLs (like `thumbnail` in the course API).
         }
       ]
     },
-    "popups": {
-      "welcome": {
-        "type": "design",
-        "image": "https://.../welcome.jpg",
-        "title": "Welcome to Creative S Academy",
-        "body": "Get 20% off your first course this week.",
-        "button_text": "See courses",
-        "link": "/courses"
-      },
-      "promo": {
-        "type": "image",
-        "image": "https://.../promo.jpg",
-        "link": "/courses"
-      },
-      "corner": {
-        "image": "https://.../corner.png",
-        "link": "https://wa.me/8801XXXXXXXXX"
-      }
-    },
     "settings": {
       "meta_pixel_id": "123456789012345",
       "whatsapp_number": "01712345678",
@@ -204,7 +214,6 @@ Image fields are full URLs (like `thumbnail` in the course API).
 - `display`: the switches from the admin panel (Website > Hero settings), by action name.
   New actions added on the backend arrive here automatically.
 - `hero.slides`: the slides marked "Shown" (Website > Hero content), in slider order.
-- `popups.*.type`: `"image"` (only the image, clickable if `link` is set) or `"design"` (image optional + title + body + button).
 - `corner` is always just an image.
 - `meta_pixel_id`: digits only, otherwise the pixel is not loaded.
 - `whatsapp_number`: local `01XXXXXXXXX` or with country code; empty hides the button.

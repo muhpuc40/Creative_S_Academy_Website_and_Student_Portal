@@ -13,10 +13,15 @@
   --color-whatsapp: #25d366;
 
   --animate-corner-in: corner-in 0.4s ease-out;
+  --animate-popup-in: popup-in 0.3s ease-out; /* modal popups */
   --animate-drawer-in: drawer-in 0.3s ease-out; /* from the right (login) */
   --animate-drawer-in-left: drawer-in-left 0.3s ease-out; /* from the left (all courses on phones) */
   --animate-slide-down: slide-down 0.25s ease-out; /* from the top (search on phones) */
 
+  @keyframes popup-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
   @keyframes corner-in {
     from { opacity: 0; transform: translateY(16px); }
     to { opacity: 1; transform: none; }

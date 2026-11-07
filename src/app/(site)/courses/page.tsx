@@ -8,10 +8,9 @@ import { NoCourses } from "@/components/site/courses/NoCourses";
 import { CategoryBar } from "@/components/site/layout/CategoryBar";
 import { JsonLd } from "@/components/shared/JsonLd";
 import type { Crumb } from "@/components/ui/Breadcrumbs";
-import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { routes, siteConfig } from "@/config/site";
-import { getAllCourses, getCategories, getCoursesByCategory } from "@/lib/api/courses";
+import { getCategories, getCategoryCourses, getCoursesByCategory, searchCourses } from "@/lib/api/courses";
 import { breadcrumbJsonLd, courseListJsonLd, pageMetadata } from "@/lib/seo";
 import type { Category, CourseCard } from "@/types/api";
 
@@ -86,7 +85,7 @@ const homeCrumb: Crumb = { label: "Home", href: routes.home };
 
 /** /courses : one section per category. */
 async function AllCourses() {
-  const groups = await getCoursesByCategory(50);
+  const groups = await getCoursesByCategory(Infinity);
   const crumbs: Crumb[] = [homeCrumb, { label: "Courses" }];
 
   return (
@@ -98,7 +97,7 @@ async function AllCourses() {
         </Container>
       ) : (
         <div className="divide-y divide-line">
-          {groups.map(({ category, courses, total }) => (
+          {groups.map(({ category, courses }) => (
             <section key={category.id} id={category.slug} aria-labelledby={`category-${category.id}`} className="py-12">
               <Container>
                 <div className="mb-6">
@@ -108,17 +107,10 @@ async function AllCourses() {
                     </Link>
                   </h2>
                   <p className="mt-1 text-sm text-muted">
-                    {total} {total === 1 ? "course" : "courses"}
+                    {courses.length} {courses.length === 1 ? "course" : "courses"}
                   </p>
                 </div>
                 <CourseGrid courses={courses} />
-                {total > courses.length && (
-                  <div className="mt-8 flex justify-center">
-                    <LinkButton href={routes.category(category.slug)} variant="outline">
-                      View all {total} {category.name} courses
-                    </LinkButton>
-                  </div>
-                )}
               </Container>
             </section>
           ))}
@@ -131,7 +123,7 @@ async function AllCourses() {
 
 /** /courses?category=... */
 async function CategoryCourses({ category }: { category: Category }) {
-  const courses = await getAllCourses({ categoryId: category.id });
+  const courses = await getCategoryCourses(category.id);
   const crumbs: Crumb[] = [homeCrumb, coursesCrumb, { label: category.name }];
 
   return (
@@ -149,7 +141,7 @@ async function CategoryCourses({ category }: { category: Category }) {
 
 /** /courses?q=... (the search box's "see all results") */
 async function SearchResults({ q }: { q: string }) {
-  const courses = await getAllCourses({ q });
+  const courses = await searchCourses(q);
 
   return (
     <>

@@ -5,13 +5,15 @@ import { Faq } from "@/components/site/landing/static/Faq";
 import { HowItWorks } from "@/components/site/landing/static/HowItWorks";
 import { Testimonials } from "@/components/site/landing/static/Testimonials";
 import { WhyChooseUs } from "@/components/site/landing/static/WhyChooseUs";
-import { PopupManager } from "@/components/site/popups/PopupManager";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { siteConfig } from "@/config/site";
-import { getCourses, getCoursesByCategory } from "@/lib/api/courses";
+import { getAllCourses, getCoursesByCategory } from "@/lib/api/courses";
 import { getHomeData } from "@/lib/api/home";
 import { resolveHeroMode, sliderInterval } from "@/lib/hero";
 import { organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
+
+/** The hero's course slider shows the newest courses, at most this many. */
+const HERO_COURSES = 50;
 
 export const metadata = pageMetadata({ title: `${siteConfig.name} | ${siteConfig.tagline}`, absoluteTitle: true, path: "/" });
 
@@ -25,8 +27,7 @@ export const metadata = pageMetadata({ title: `${siteConfig.name} | ${siteConfig
 export default async function HomePage() {
   const [home, groups] = await Promise.all([getHomeData(), getCoursesByCategory()]);
   const heroMode = resolveHeroMode(home.display, home.hero.slides);
-  // the course list is only fetched when the hero shows it
-  const heroCourses = heroMode === "courses" ? await getCourses({ perPage: 50 }) : [];
+  const heroCourses = heroMode === "courses" ? (await getAllCourses()).slice(0, HERO_COURSES) : [];
 
   return (
     <>
@@ -37,7 +38,6 @@ export default async function HomePage() {
       <Testimonials />
       <Faq />
       <CtaBanner />
-      <PopupManager {...home.popups} />
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
     </>
   );

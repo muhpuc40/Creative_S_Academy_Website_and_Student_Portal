@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
 import { MetaPixel } from "@/components/shared/MetaPixel";
 import { siteConfig } from "@/config/site";
 import { getHomeData } from "@/lib/api/home";
@@ -64,15 +65,21 @@ export const viewport: Viewport = {
  *   (site)      -> public website      (components/site)
  *   (dashboard) -> student dashboard   (components/dashboard)
  */
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { settings } = await getHomeData();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <body className="flex min-h-screen flex-col">
         {children}
-        <MetaPixel pixelId={settings.meta_pixel_id} />
+        {/* loads the pixel ID from the API and reads the URL, so it never holds the page back */}
+        <Suspense fallback={null}>
+          <Pixel />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+async function Pixel() {
+  const { settings } = await getHomeData();
+  return <MetaPixel pixelId={settings.meta_pixel_id} />;
 }

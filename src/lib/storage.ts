@@ -11,22 +11,6 @@ function store(kind: Kind): Storage | null {
   }
 }
 
-export function readFlag(kind: Kind, key: string): boolean {
-  try {
-    return store(kind)?.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function setFlag(kind: Kind, key: string): void {
-  try {
-    store(kind)?.setItem(key, "1");
-  } catch {
-    // ignore
-  }
-}
-
 /** A small list of strings in localStorage (e.g. recent searches), newest first. */
 export function readList(key: string): string[] {
   try {
@@ -55,9 +39,26 @@ export function clearList(key: string): void {
   }
 }
 
+/** Any JSON value; `fallback` when it is missing or broken. */
+export function readJson<T>(kind: Kind, key: string, fallback: T): T {
+  try {
+    const raw = store(kind)?.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJson(kind: Kind, key: string, value: unknown): void {
+  try {
+    store(kind)?.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore
+  }
+}
+
 export const STORAGE_KEYS = {
   recentSearches: "csa:recent-searches", // localStorage
-  welcomeSeen: "csa:welcome-seen", // localStorage: once per browser
-  promoSeen: "csa:promo-seen", // sessionStorage: once per session
-  cornerClosed: "csa:corner-closed", // sessionStorage: hidden for this session after closing
+  popupsSeen: "csa:popups-seen", // localStorage: { popupId: day it was last shown } (once / daily)
+  visit: "csa:visit", // sessionStorage: { start, shown: popupIds } (delay from arrival / once per visit)
 } as const;

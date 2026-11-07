@@ -1,70 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CornerPopup } from "./CornerPopup";
 import { ModalPopup } from "./ModalPopup";
-import { readFlag, setFlag, STORAGE_KEYS } from "@/lib/storage";
-import type { HomeData } from "@/types/api";
+import { canShow, markShown, waitFor } from "@/lib/popups";
+import type { CornerPopup as CornerData, ModalPopup as ModalData, PopupRules, PopupsData } from "@/types/api";
 
-type Props = HomeData["popups"];
-
-const WELCOME_DELAY = 1200;
-const PROMO_DELAY = 2500;
-const CORNER_DELAY = 4000;
+type Planned<T> = { popup: T; path: string } | null;
 
 /**
- * Decides which popup to show. A popup without API data never shows.
+ * Shows the admin's popups (Website > Popups) on every page of the site.
  *
- * - Welcome: only on the very first visit (localStorage).
- * - Promo:   once per browser session (sessionStorage).
- *            Not shown in the same session as the welcome popup, so a new
- *            visitor never gets two modals in a row.
- * - Corner:  small image in the corner; once closed it stays hidden for the session.
+ * On each page: the first modal and the first corner popup (in the admin's order) that
+ *  - list this page, and
+ *  - may show again (once ever / once per visit / once a day / every page load)
+ * appear when their delay is over. The delay counts from the visitor's arrival on the site,
+ * so moving to another page does not restart it.
+ * One modal at a time; the corner popup waits while a modal is open.
+ * A popup counts as seen when it appears.
  */
-export function PopupManager({ welcome, promo, corner }: Props) {
-  const [modal, setModal] = useState<"welcome" | "promo" | null>(null);
-  const [cornerOpen, setCornerOpen] = useState(false);
+export function PopupManager({ modals, corners }: PopupsData) {
+  const pathname = usePathname();
+  const [modal, setModal] = useState<Planned<ModalData>>(null);
+  const [corner, setCorner] = useState<Planned<CornerData>>(null);
 
   useEffect(() => {
     const timers: number[] = [];
-
-    if (welcome && !readFlag("local", STORAGE_KEYS.welcomeSeen)) {
-      timers.push(
-        window.setTimeout(() => {
-          setFlag("local", STORAGE_KEYS.welcomeSeen);
-          setFlag("session", STORAGE_KEYS.promoSeen);
-          setModal("welcome");
-        }, WELCOME_DELAY),
-      );
-    } else if (promo && !readFlag("session", STORAGE_KEYS.promoSeen)) {
-      timers.push(
-        window.setTimeout(() => {
-          setFlag("session", STORAGE_KEYS.promoSeen);
-          setModal("promo");
-        }, PROMO_DELAY),
-      );
-    }
-
-    if (corner && !readFlag("session", STORAGE_KEYS.cornerClosed)) {
-      timers.push(window.setTimeout(() => setCornerOpen(true), CORNER_DELAY));
-    }
-
+    const plan = <T extends PopupRules>(list: T[], show: (planned: Planned<T>) => void) => {
+      const popup = list.find((p) => canShow(p, pathname));
+      if (popup) timers.push(window.setTimeout(() => show({ popup, path: pathname }), waitFor(popup)));
+    };
+    plan(modals, setModal);
+    plan(corners, setCorner);
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [welcome, promo, corner]);
+  }, [pathname, modals, corners]);
 
-  const closeModal = useCallback(() => setModal(null), []);
-  const closeCorner = useCallback(() => {
-    setFlag("session", STORAGE_KEYS.cornerClosed);
-    setCornerOpen(false);
-  }, []);
+  // a popup belongs to the page it was planned for: after a page change it is gone
+  const openModal = modal?.path === pathname ? modal.popup : null;
+  const openCorner = corner?.path === pathname && !openModal ? corner.popup : null;
 
-  const activePopup = modal === "welcome" ? welcome : modal === "promo" ? promo : null;
+  useEffect(() => {
+    if (openModal) markShown(openModal);
+  }, [openModal]);
+  useEffect(() => {
+    if (openCorner) markShown(openCorner);
+  }, [openCorner]);
 
   return (
     <>
-      {activePopup && <ModalPopup popup={activePopup} label={modal === "welcome" ? "Welcome" : "Offer"} onClose={closeModal} />}
-      {/* the corner popup waits until the modal is closed */}
-      {corner && cornerOpen && !modal && <CornerPopup popup={corner} onClose={closeCorner} />}
+      {openModal && <ModalPopup popup={openModal} onClose={() => setModal(null)} />}
+      {openCorner && <CornerPopup popup={openCorner} onClose={() => setCorner(null)} />}
     </>
   );
 }

@@ -4,6 +4,13 @@
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 
+/**
+ * Cache lifetime for a failed API answer (use it with cacheLife() in a "use cache" loader):
+ * the empty result is refreshed after ~10 seconds, so a short Laravel hiccup does not leave
+ * the site empty for minutes. (stale >= 30s and expire >= 5min keep prerendered pages valid.)
+ */
+export const RETRY_SOON = { stale: 30, revalidate: 10, expire: 300 };
+
 type GetOptions = {
   query?: Record<string, string | number | undefined | null>;
   timeoutMs?: number;

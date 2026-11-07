@@ -8,6 +8,9 @@ export type Category = {
   icon: string | null;
 };
 
+/** GET /api/v1/categories : a category with its published courses (newest first). */
+export type CatalogCategory = Category & { courses: CourseCard[] };
+
 export type CoursePrice = {
   actual: number;
   discount_type: "flat" | "percent" | null;
@@ -30,7 +33,7 @@ export type CourseCard = {
   slug: string;
   thumbnail: string | null;
   level: string | null;
-  category: { id: number; name: string } | null;
+  category: { id: number; name: string; slug: string } | null;
   price: CoursePrice | null;
   batch: CourseBatch | null;
 };
@@ -117,26 +120,6 @@ export type DisplayActionName = "default_course_list" | "hero_content" | "hero_s
 export type DisplaySetting = { status: boolean; value: string | number | null };
 export type DisplaySettings = Partial<Record<DisplayActionName, DisplaySetting>> & Record<string, DisplaySetting | undefined>;
 
-/**
- * Welcome and promo popups can be:
- *  - "image":  just an image (optionally clickable through `link`)
- *  - "design": image (optional) + title + body + button
- */
-export type Popup = {
-  type: "image" | "design";
-  image: string | null;
-  link: string | null;
-  title: string | null;
-  body: string | null;
-  button_text: string | null;
-};
-
-/** The corner popup is always just an image. */
-export type CornerPopup = {
-  image: string;
-  link: string | null;
-};
-
 export type SiteSettings = {
   meta_pixel_id: string | null;
   whatsapp_number: string | null;
@@ -146,10 +129,35 @@ export type SiteSettings = {
 export type HomeData = {
   display: DisplaySettings;
   hero: { slides: HeroSlide[] };
-  popups: {
-    welcome: Popup | null;
-    promo: Popup | null;
-    corner: CornerPopup | null;
-  };
   settings: SiteSettings;
 };
+
+// ---- Popups (GET /api/v1/popups, admin: Website > Popups) ----
+
+/** How often one visitor sees a popup (backend: App\Enums\PopupFrequency). */
+export type PopupFrequency = "once" | "per_visit" | "daily" | "always";
+
+/** When and where a popup shows. */
+export type PopupRules = {
+  id: number;
+  /** "*" = every page, "/" = home, "/courses/*" = every page under /courses, "/courses/ui-ux" = that page */
+  pages: string[];
+  /** seconds after the visitor arrived on the site (not after each page) */
+  delay_seconds: number;
+  frequency: PopupFrequency;
+};
+
+/** A modal in the middle of the page: image (optional) + title + text + button. Welcome = frequency "once". */
+export type ModalPopup = PopupRules & {
+  image: string | null;
+  title: string;
+  body: string | null;
+  button_text: string | null;
+  button_link: string | null;
+};
+
+/** A small image in the bottom-left corner, optionally a link. */
+export type CornerPopup = PopupRules & { image: string; link: string | null };
+
+/** Popups that are on, in the admin's order (first match wins). */
+export type PopupsData = { modals: ModalPopup[]; corners: CornerPopup[] };

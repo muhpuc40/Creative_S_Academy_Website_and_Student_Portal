@@ -18,7 +18,7 @@ import type { Crumb } from "@/components/ui/Breadcrumbs";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { routes, siteConfig } from "@/config/site";
-import { getAllCourses, getCourse, getCourses } from "@/lib/api/courses";
+import { getAllCourses, getCourse, getRelatedCourses } from "@/lib/api/courses";
 import { courseTotals, metaDescription } from "@/lib/course";
 import { breadcrumbJsonLd, courseJsonLd, pageMetadata } from "@/lib/seo";
 import type { CourseDetail } from "@/types/api";
@@ -123,9 +123,8 @@ async function Course({ params }: { params: PageProps<"/courses/[slug]">["params
 
 /** Up to 4 other courses of the same category. */
 async function RelatedCourses({ course }: { course: CourseDetail }) {
-  if (!course.category) return null;
-  const courses = (await getCourses({ categoryId: course.category.id, perPage: 5 })).filter((c) => c.id !== course.id).slice(0, 4);
-  if (courses.length === 0) return null;
+  const courses = await getRelatedCourses(course);
+  if (!course.category || courses.length === 0) return null;
 
   return (
     <section aria-labelledby="related-title" className="bg-soft py-14">
