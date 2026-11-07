@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 import { apiGet, RETRY_SOON } from "./client";
 import type { CatalogCategory, Category, CourseCard, CourseDetail } from "@/types/api";
 
@@ -8,17 +8,15 @@ import type { CatalogCategory, Category, CourseCard, CourseDetail } from "@/type
  * Every course list on the site (navbar menu, footer, home page, /courses, a category,
  * search results, related courses, the sitemap) comes from ONE cached API call:
  *   GET /categories  ->  every category with its published courses
- * So a page costs the API 2 requests in total (/home + this; 3 on a course page: + its details).
+ * So a page costs the API 3 requests in total (/home, /popups and this; 4 on a course page: + its details).
  * The lists are worked out here, in memory.
  */
 
 type Catalog = { categories: Category[]; courses: CourseCard[] };
 
 /** All categories that have published courses (by name) and all published courses (newest first). */
-export async function getCatalog(): Promise<Catalog> {
+async function getCatalog(): Promise<Catalog> {
   "use cache";
-  cacheTag("courses");
-
   const res = await apiGet<{ data: CatalogCategory[] }>("/categories");
   if (res) cacheLife("minutes");
   else cacheLife(RETRY_SOON);
@@ -75,8 +73,6 @@ export async function getRelatedCourses(course: { id: number; category: { id: nu
 /** One published course with all its details, by its slug. null = not found (or the API is down). */
 export async function getCourse(slug: string): Promise<CourseDetail | null> {
   "use cache";
-  cacheTag("courses", `course-${slug}`);
-
   const res = await apiGet<{ data?: CourseDetail }>(`/courses/${encodeURIComponent(slug)}`);
   if (!res?.data?.slug) {
     // not found, or the API is down: ask again soon (a course published a moment ago shows up quickly)

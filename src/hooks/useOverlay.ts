@@ -26,7 +26,7 @@ export function useOverlay(active: boolean, onClose: () => void) {
  */
 let lockCount = 0;
 
-export function useScrollLock(active: boolean) {
+function useScrollLock(active: boolean) {
   useEffect(() => {
     if (!active) return;
     lockCount++;

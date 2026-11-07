@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { CourseSection } from "./CourseSection";
-import { CalendarIcon, ClockIcon, UsersIcon } from "@/components/ui/Icons";
-import { plural, seatsTakenPercent } from "@/lib/course";
+import { SeatsBar } from "./SeatsBar";
+import { CalendarIcon, ClockIcon } from "@/components/ui/Icons";
 import { cn, formatDate, initials } from "@/lib/format";
 import type { CourseDetailBatch } from "@/types/api";
 
@@ -19,7 +19,6 @@ export function Batches({ batches }: { batches: CourseDetailBatch[] }) {
 }
 
 function BatchCard({ batch, next }: { batch: CourseDetailBatch; next: boolean }) {
-  const taken = seatsTakenPercent(batch);
   const dates = [
     { icon: CalendarIcon, label: "Start date", value: formatDate(batch.start_date) },
     { icon: ClockIcon, label: "Ends around", value: formatDate(batch.approx_end_date) },
@@ -44,17 +43,7 @@ function BatchCard({ batch, next }: { batch: CourseDetailBatch; next: boolean })
         ))}
       </dl>
 
-      {taken !== null && batch.seats_left !== null && (
-        <div className="mt-4">
-          <div className="h-2 overflow-hidden rounded-full bg-soft" aria-hidden>
-            <div className="bg-brand-gradient h-full rounded-full" style={{ width: `${Math.max(taken, 4)}%` }} />
-          </div>
-          <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted">
-            <UsersIcon className="size-3.5" />
-            {batch.seats_left > 0 ? `${plural(batch.seats_left, "seat")} left of ${batch.seat_limit}` : "This batch is full"}
-          </p>
-        </div>
-      )}
+      <SeatsBar batch={batch} className="mt-4" />
 
       {batch.instructor && (
         <div className="mt-auto pt-5">

@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 import { apiGet, RETRY_SOON } from "./client";
 import { isObj, str, type Obj } from "./normalize";
 import type { CornerPopup, ModalPopup, PopupFrequency, PopupRules, PopupsData } from "@/types/api";
@@ -9,8 +9,6 @@ import type { CornerPopup, ModalPopup, PopupFrequency, PopupRules, PopupsData } 
  */
 export async function getPopups(): Promise<PopupsData> {
   "use cache";
-  cacheTag("popups");
-
   const res = await apiGet<{ data?: unknown }>("/popups");
   if (res) cacheLife("minutes");
   else cacheLife(RETRY_SOON);

@@ -2,10 +2,11 @@ import Image from "next/image";
 import { Countdown } from "./Countdown";
 import { EnrollActions } from "./EnrollActions";
 import { PreviewVideo } from "./PreviewVideo";
+import { SeatsBar } from "./SeatsBar";
 import { CoursePrice, discountLabel } from "@/components/site/course/CoursePrice";
-import { AwardIcon, BookIcon, CalendarIcon, ClipboardIcon, FileIcon, LiveIcon, PlayIcon, UsersIcon } from "@/components/ui/Icons";
-import { batchCountdown, formatDuration, plural, seatsTakenPercent, type CourseTotals } from "@/lib/course";
-import { cn, formatDate, formatTaka } from "@/lib/format";
+import { AwardIcon, BookIcon, CalendarIcon, ClipboardIcon, FileIcon, LiveIcon, PlayIcon } from "@/components/ui/Icons";
+import { batchCountdown, formatDuration, plural, type CourseTotals } from "@/lib/course";
+import { formatDate, formatTaka } from "@/lib/format";
 import type { CourseDetail } from "@/types/api";
 
 /**
@@ -56,9 +57,7 @@ export function EnrollCard({ course, totals }: { course: CourseDetail; totals: C
 }
 
 function NextBatch({ batch }: { batch: CourseDetail["upcoming_batches"][number] }) {
-  const taken = seatsTakenPercent(batch);
   const start = formatDate(batch.start_date);
-  const fewSeats = batch.seats_left !== null && batch.seats_left <= 10;
 
   return (
     <div className="space-y-2 text-sm">
@@ -76,17 +75,7 @@ function NextBatch({ batch }: { batch: CourseDetail["upcoming_batches"][number] 
           </span>
         )}
       </p>
-      {taken !== null && batch.seats_left !== null && (
-        <div>
-          <div className="h-2 overflow-hidden rounded-full bg-soft" aria-hidden>
-            <div className="bg-brand-gradient h-full rounded-full" style={{ width: `${Math.max(taken, 4)}%` }} />
-          </div>
-          <p className={cn("mt-1.5 inline-flex items-center gap-1 text-xs", fewSeats ? "font-semibold text-brand" : "text-muted")}>
-            <UsersIcon className="size-3.5" />
-            {batch.seats_left > 0 ? `${plural(batch.seats_left, "seat")} left of ${batch.seat_limit}` : "This batch is full"}
-          </p>
-        </div>
-      )}
+      <SeatsBar batch={batch} />
     </div>
   );
 }

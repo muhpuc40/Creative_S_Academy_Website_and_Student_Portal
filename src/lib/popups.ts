@@ -1,5 +1,5 @@
 // Which popup may show on a page, and when. Pure rules + a small memory in the browser:
-//   localStorage   csa:popups-seen  { popupId: "2026-11-07" }  the day each popup was last shown
+//   localStorage   csa:popups-seen  { popupId: "2026-11-7" }   the day each popup was last shown
 //   sessionStorage csa:visit        { start, shown: [ids] }    this visit (the browser tab's session)
 
 import { readJson, STORAGE_KEYS, writeJson } from "./storage";
@@ -16,7 +16,7 @@ type Seen = Record<string, string>;
  *   "/courses/react" that page only
  * Only the path counts: /courses?category=design is "/courses".
  */
-export function matchesPage(patterns: string[], pathname: string): boolean {
+function matchesPage(patterns: string[], pathname: string): boolean {
   const path = trimSlash(pathname);
   return patterns.some((pattern) => {
     if (pattern === "*") return true;
@@ -28,7 +28,7 @@ export function matchesPage(patterns: string[], pathname: string): boolean {
 const trimSlash = (path: string) => (path === "/" ? "/" : path.replace(/\/+$/, ""));
 
 /** The visit started when the visitor arrived on the site (the first page of this tab's session). */
-export function visitStart(now = Date.now()): number {
+function visitStart(now = Date.now()): number {
   const visit = readVisit();
   if (visit.start) return visit.start;
   writeJson("session", STORAGE_KEYS.visit, { ...visit, start: now });

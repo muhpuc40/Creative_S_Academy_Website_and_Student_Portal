@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 import { apiGet, RETRY_SOON } from "./client";
 import { isObj, str } from "./normalize";
 import type { DisplaySettings, HeroSlide, HomeData, SiteSettings } from "@/types/api";
@@ -10,8 +10,6 @@ import type { DisplaySettings, HeroSlide, HomeData, SiteSettings } from "@/types
  */
 export async function getHomeData(): Promise<HomeData> {
   "use cache";
-  cacheTag("home");
-
   const res = await apiGet<{ data?: unknown }>("/home");
   if (res) cacheLife("minutes");
   else cacheLife(RETRY_SOON);

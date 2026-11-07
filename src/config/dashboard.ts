@@ -21,7 +21,7 @@ export const dashboardNav = [
   { label: "Settings", href: "/dashboard/settings", icon: SettingsIcon },
 ] as const;
 
-export type DashboardNavItem = (typeof dashboardNav)[number];
+type DashboardNavItem = (typeof dashboardNav)[number];
 
 /** The nav item for the current path (longest match wins, so /dashboard/courses/5 -> "My courses"). */
 export function activeNavItem(pathname: string): DashboardNavItem | undefined {

@@ -8,11 +8,7 @@ import { routes } from "@/config/site";
 import { trackEvent } from "@/lib/pixel";
 import type { CoursePrice as Price } from "@/types/api";
 
-type Props = {
-  course: { id: number; title: string; price: Price | null };
-  /** Override the default checkout link if needed. */
-  href?: string;
-};
+type Props = { course: { id: number; title: string; price: Price | null } };
 
 /**
  * Bottom bar of the course details page (phones and tablets): price + ENROLL NOW.
@@ -20,7 +16,7 @@ type Props = {
  * It sets the CSS variable --sticky-bar-h on <html>, so floating buttons
  * (WhatsApp, corner popup) move up and the page's end (footer) is not covered by the bar.
  */
-export function StickyEnrollBar({ course, href }: Props) {
+export function StickyEnrollBar({ course }: Props) {
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +46,7 @@ export function StickyEnrollBar({ course, href }: Props) {
           <p className="hidden truncate text-sm font-medium text-ink sm:block">{course.title}</p>
           <CoursePrice price={course.price} size="lg" />
         </div>
-        <LinkButton href={href ?? routes.enroll(course)} size="lg" onClick={onEnroll} className="shrink-0 uppercase tracking-wide">
+        <LinkButton href={routes.enroll(course)} size="lg" onClick={onEnroll} className="shrink-0 uppercase tracking-wide">
           Enroll now
         </LinkButton>
       </Container>

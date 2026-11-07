@@ -5,9 +5,9 @@ import { cn } from "@/lib/format";
 export type Crumb = { label: string; href?: string };
 
 /** Home › Courses › Design. The last crumb is the current page (no link). Pair it with breadcrumbJsonLd(). */
-export function Breadcrumbs({ items, tone = "dark", className }: { items: Crumb[]; tone?: "dark" | "light"; className?: string }) {
+export function Breadcrumbs({ items, tone = "dark" }: { items: Crumb[]; tone?: "dark" | "light" }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn("text-sm", className)}>
+    <nav aria-label="Breadcrumb" className="text-sm">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => (
           <li key={item.label} className="flex items-center gap-1">

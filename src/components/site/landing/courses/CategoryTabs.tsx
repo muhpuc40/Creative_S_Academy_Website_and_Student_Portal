@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CourseCard } from "@/components/site/course/CourseCard";
+import { CourseGrid } from "@/components/site/courses/CourseGrid";
 import { LinkButton } from "@/components/ui/Button";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/format";
@@ -39,15 +39,8 @@ export function CategoryTabs({ groups }: { groups: CategoryWithCourses[] }) {
         })}
       </div>
 
-      <div
-        role="tabpanel"
-        id={`panel-${active.category.id}`}
-        aria-labelledby={`tab-${active.category.id}`}
-        className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-      >
-        {active.courses.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
+      <div role="tabpanel" id={`panel-${active.category.id}`} aria-labelledby={`tab-${active.category.id}`} className="mt-8">
+        <CourseGrid courses={active.courses} />
       </div>
 
       {active.total > active.courses.length && (

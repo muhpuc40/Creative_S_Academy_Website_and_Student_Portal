@@ -240,9 +240,3 @@ export const LiveIcon = (p: IconProps) => (
   </svg>
 );
 
-export const LayersIcon = (p: IconProps) => (
-  <svg {...base} {...p}>
-    <path d="m12 2 10 5-10 5L2 7z" />
-    <path d="m2 17 10 5 10-5M2 12l10 5 10-5" />
-  </svg>
-);

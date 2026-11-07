@@ -8,7 +8,7 @@ export function absoluteUrl(path = "/"): string {
 }
 
 /** The website share image from app/opengraph-image.tsx. */
-export const defaultShareImage = {
+const defaultShareImage = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,

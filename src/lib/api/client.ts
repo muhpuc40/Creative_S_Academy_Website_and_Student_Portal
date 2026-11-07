@@ -2,7 +2,7 @@
 // It never throws: on any error it returns null, so each section can fall
 // back to its default design instead of breaking the whole page.
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 
 /**
  * Cache lifetime for a failed API answer (use it with cacheLife() in a "use cache" loader):

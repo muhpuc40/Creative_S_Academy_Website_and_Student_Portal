@@ -13,11 +13,10 @@ type Props = {
   thumbnail: string | null;
   /** "lg" = the big course preview, "sm" = a free lesson in the curriculum */
   size?: "lg" | "sm";
-  className?: string;
 };
 
 /** A thumbnail with a play button. Click = the video plays in a modal (an MP4 link or a YouTube link). */
-export function PreviewVideo({ url, title, thumbnail, size = "lg", className }: Props) {
+export function PreviewVideo({ url, title, thumbnail, size = "lg" }: Props) {
   const [open, setOpen] = useState(false);
   const youtube = youtubeEmbedUrl(url);
 
@@ -27,7 +26,7 @@ export function PreviewVideo({ url, title, thumbnail, size = "lg", className }: 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Play: ${title}`}
-        className={cn("group relative block w-full overflow-hidden bg-ink", size === "lg" ? "aspect-video" : "aspect-video rounded-lg", className)}
+        className={cn("group relative block aspect-video w-full overflow-hidden bg-ink", size === "sm" && "rounded-lg")}
       >
         {thumbnail ? (
           <Image

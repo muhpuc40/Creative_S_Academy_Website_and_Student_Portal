@@ -4,7 +4,7 @@
 import type { CourseDetail, CourseItemType } from "@/types/api";
 
 /** Order and names of the lesson kinds (backend: App\Enums\ItemType). */
-export const ITEM_TYPES: { type: CourseItemType; label: string; one: string }[] = [
+const ITEM_TYPES: { type: CourseItemType; label: string; one: string }[] = [
   { type: "live", label: "live classes", one: "live class" },
   { type: "recorded", label: "recorded lessons", one: "recorded lesson" },
   { type: "assignment", label: "assignments", one: "assignment" },

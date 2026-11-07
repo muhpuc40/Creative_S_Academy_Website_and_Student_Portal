@@ -1,11 +1,10 @@
 import { CourseCard } from "@/components/site/course/CourseCard";
-import { cn } from "@/lib/format";
 import type { CourseCard as Course } from "@/types/api";
 
 /** Course cards, 4 per row on wide screens (same cards as the landing page). */
-export function CourseGrid({ courses, className }: { courses: Course[]; className?: string }) {
+export function CourseGrid({ courses }: { courses: Course[] }) {
   return (
-    <div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", className)}>
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {courses.map((course) => (
         <CourseCard key={course.id} course={course} />
       ))}
@@ -14,10 +13,10 @@ export function CourseGrid({ courses, className }: { courses: Course[]; classNam
 }
 
 /** Grey placeholder cards while the courses load. */
-export function CourseGridSkeleton({ count = 8 }: { count?: number }) {
+export function CourseGridSkeleton() {
   return (
     <div aria-hidden className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {Array.from({ length: count }, (_, i) => (
+      {Array.from({ length: 8 }, (_, i) => (
         <div key={i} className="overflow-hidden rounded-2xl border border-line bg-white">
           <div className="aspect-video animate-pulse bg-soft" />
           <div className="space-y-3 p-4">

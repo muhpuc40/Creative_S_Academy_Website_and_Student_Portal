@@ -6,7 +6,7 @@ import { routes } from "@/config/site";
 import { formatDate, cn } from "@/lib/format";
 import type { CourseCard as Course } from "@/types/api";
 
-export function CourseCard({ course, className }: { course: Course; className?: string }) {
+export function CourseCard({ course }: { course: Course }) {
   const discount = discountLabel(course.price);
   const startDate = formatDate(course.batch?.start_date ?? null);
   const seatsLeft = course.batch?.seats_left;
@@ -14,11 +14,7 @@ export function CourseCard({ course, className }: { course: Course; className?: 
   return (
     <Link
       href={routes.course(course)}
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition",
-        "hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/10",
-        className,
-      )}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/10"
     >
       <div className="relative aspect-video overflow-hidden bg-soft">
         {course.thumbnail ? (

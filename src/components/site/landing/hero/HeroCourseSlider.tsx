@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { BackgroundGlow } from "./BackgroundGlow";
 import { HeroCarousel } from "./HeroCarousel";
@@ -34,7 +32,7 @@ export function HeroCourseSlider({ courses, intervalMs }: { courses: CourseCard[
             intervalMs={intervalMs}
             slideLabels={courses.map((c) => c.title)}
             slides={courses.map((course, i) => (
-              <HeroSlide key={course.id} course={course} priority={i === 0} />
+              <HeroSlide key={course.id} course={course} first={i === 0} />
             ))}
           />
         )}
@@ -43,7 +41,7 @@ export function HeroCourseSlider({ courses, intervalMs }: { courses: CourseCard[
   );
 }
 
-function HeroSlide({ course, priority }: { course: CourseCard; priority: boolean }) {
+function HeroSlide({ course, first }: { course: CourseCard; first: boolean }) {
   const start = formatDate(course.batch?.start_date ?? null);
   const lastDate = formatDate(course.batch?.enroll_last_date ?? null);
   const seats = course.batch?.seats_left;
@@ -93,7 +91,7 @@ function HeroSlide({ course, priority }: { course: CourseCard; priority: boolean
 
       <div className="bg-brand-gradient relative order-1 aspect-video overflow-hidden rounded-2xl lg:order-2">
         {course.thumbnail ? (
-          <Image src={course.thumbnail} alt={course.title} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" preload={priority} />
+          <Image src={course.thumbnail} alt={course.title} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" preload={first} />
         ) : (
           <span className="absolute inset-0 grid place-items-center p-8 text-center font-heading text-2xl font-semibold text-white">{course.title}</span>
         )}

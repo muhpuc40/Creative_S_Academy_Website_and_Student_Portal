@@ -1,5 +1,3 @@
-"use client";
-
 import { HeroBanner } from "./HeroBanner";
 import { HeroCarousel } from "./HeroCarousel";
 import type { HeroSlide } from "@/types/api";
