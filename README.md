@@ -150,9 +150,10 @@ Made in the admin panel (Website > Popups), loaded once per page by the site lay
 | Pages | `*` every page · `/` home only · `/courses/*` every page under /courses (not /courses itself) · `/courses/ui-ux` that page |
 | Delay | seconds after the visitor **arrived on the site**; changing pages does not restart it |
 | How often | `once` (first time ever = the welcome popup) · `per_visit` (once per visit) · `daily` (once a day) · `always` (every page) |
-| Order | on each page the first matching modal and the first matching corner popup win |
 
-- One modal at a time; the corner popup waits while a modal is open.
+- Every popup follows its own settings: all popups that match a page appear, each when its delay is over.
+- One modal and one corner popup on screen at a time. One whose time comes while another of its kind
+  is open waits and appears right after that one is closed. The corner popup also waits while a modal is open.
 - A popup counts as seen when it appears. The rules are in `src/lib/popups.ts`.
 - Memory in the browser: localStorage `csa:popups-seen` (day each popup was last shown) and
   sessionStorage `csa:visit` (when this visit started, popups shown in it). A visit = the browser tab's session.

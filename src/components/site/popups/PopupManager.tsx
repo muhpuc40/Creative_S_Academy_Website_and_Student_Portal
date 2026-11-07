@@ -5,40 +5,47 @@ import { useEffect, useState } from "react";
 import { CornerPopup } from "./CornerPopup";
 import { ModalPopup } from "./ModalPopup";
 import { canShow, markShown, waitFor } from "@/lib/popups";
-import type { CornerPopup as CornerData, ModalPopup as ModalData, PopupRules, PopupsData } from "@/types/api";
+import type { PopupsData } from "@/types/api";
 
-type Planned<T> = { popup: T; path: string } | null;
+type Kind = "modal" | "corner";
+/** A popup whose delay is over on this page, waiting for its turn on screen. */
+type Due = { kind: Kind; id: number; path: string };
 
 /**
  * Shows the admin's popups (Website > Popups) on every page of the site.
  *
- * On each page: the first modal and the first corner popup (in the admin's order) that
- *  - list this page, and
- *  - may show again (once ever / once per visit / once a day / every page load)
- * appear when their delay is over. The delay counts from the visitor's arrival on the site,
- * so moving to another page does not restart it.
- * One modal at a time; the corner popup waits while a modal is open.
- * A popup counts as seen when it appears.
+ * Every popup follows its own rules: on a page it lists, and if it may show again
+ * (once ever / once per visit / once a day / every page load), it appears when its delay is over.
+ * The delay counts from the visitor's arrival on the site, so moving to another page does not restart it.
+ *
+ * Only one modal and one corner popup are on screen at a time. One whose time comes while
+ * another of its kind is open waits, and appears once that one is closed (in the order their
+ * times came). The corner popup also waits while a modal is open.
+ * A popup counts as seen when it appears. Leaving the page drops the ones still waiting.
  */
 export function PopupManager({ modals, corners }: PopupsData) {
   const pathname = usePathname();
-  const [modal, setModal] = useState<Planned<ModalData>>(null);
-  const [corner, setCorner] = useState<Planned<CornerData>>(null);
+  const [due, setDue] = useState<Due[]>([]);
 
   useEffect(() => {
     const timers: number[] = [];
-    const plan = <T extends PopupRules>(list: T[], show: (planned: Planned<T>) => void) => {
-      const popup = list.find((p) => canShow(p, pathname));
-      if (popup) timers.push(window.setTimeout(() => show({ popup, path: pathname }), waitFor(popup)));
+    const plan = (kind: Kind, list: PopupsData["modals"] | PopupsData["corners"]) => {
+      for (const popup of list) {
+        if (!canShow(popup, pathname)) continue;
+        const ready = () => setDue((prev) => [...prev.filter((d) => d.path === pathname), { kind, id: popup.id, path: pathname }]);
+        timers.push(window.setTimeout(ready, waitFor(popup)));
+      }
     };
-    plan(modals, setModal);
-    plan(corners, setCorner);
+    plan("modal", modals);
+    plan("corner", corners);
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [pathname, modals, corners]);
 
-  // a popup belongs to the page it was planned for: after a page change it is gone
-  const openModal = modal?.path === pathname ? modal.popup : null;
-  const openCorner = corner?.path === pathname && !openModal ? corner.popup : null;
+  const first = (kind: Kind) => due.find((d) => d.kind === kind && d.path === pathname)?.id;
+  const openModal = modals.find((p) => p.id === first("modal")) ?? null;
+  const openCorner = openModal ? null : (corners.find((p) => p.id === first("corner")) ?? null);
+
+  const close = (kind: Kind, id: number) => setDue((prev) => prev.filter((d) => !(d.kind === kind && d.id === id)));
 
   useEffect(() => {
     if (openModal) markShown(openModal);
@@ -49,8 +56,8 @@ export function PopupManager({ modals, corners }: PopupsData) {
 
   return (
     <>
-      {openModal && <ModalPopup popup={openModal} onClose={() => setModal(null)} />}
-      {openCorner && <CornerPopup popup={openCorner} onClose={() => setCorner(null)} />}
+      {openModal && <ModalPopup popup={openModal} onClose={() => close("modal", openModal.id)} />}
+      {openCorner && <CornerPopup popup={openCorner} onClose={() => close("corner", openCorner.id)} />}
     </>
   );
 }

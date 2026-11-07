@@ -159,5 +159,5 @@ export type ModalPopup = PopupRules & {
 /** A small image in the bottom-left corner, optionally a link. */
 export type CornerPopup = PopupRules & { image: string; link: string | null };
 
-/** Popups that are on, in the admin's order (first match wins). */
+/** Popups that are on, in the admin's order. */
 export type PopupsData = { modals: ModalPopup[]; corners: CornerPopup[] };
