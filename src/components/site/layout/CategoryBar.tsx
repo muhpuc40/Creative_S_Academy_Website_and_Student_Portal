@@ -14,7 +14,7 @@ import type { Category } from "@/types/api";
  * so the categories are always in reach.
  *
  * Put it first on the page: it takes no room (-mb-12 = its height), it floats over the
- * page header, which leaves space for it (see CoursesHeader).
+ * page header, which leaves space for it (see PageHeader "tabs").
  */
 export function CategoryBar({ categories }: { categories: Category[] }) {
   return (

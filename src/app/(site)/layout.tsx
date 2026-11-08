@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site/layout/SiteFooter";
 import { SiteNavbar } from "@/components/site/layout/SiteNavbar";
 import { PopupManager } from "@/components/site/popups/PopupManager";
 import { SiteUIProvider } from "@/components/site/SiteUIProvider";
+import { getCombos } from "@/lib/api/combos";
 import { getCoursesByCategory } from "@/lib/api/courses";
 import { getHomeData } from "@/lib/api/home";
 import { getPopups } from "@/lib/api/popups";
@@ -20,7 +21,7 @@ import { getPopups } from "@/lib/api/popups";
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <SiteUIProvider>
-      <Suspense fallback={<SiteNavbar groups={[]} />}>
+      <Suspense fallback={<SiteNavbar groups={[]} combos={[]} />}>
         <Navbar />
       </Suspense>
       {/* the page scrolls inside this box; the navbar sits on top of it (see .page-scroll in globals.css) */}
@@ -43,7 +44,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
 }
 
 async function Navbar() {
-  return <SiteNavbar groups={await getCoursesByCategory()} />;
+  const [groups, combos] = await Promise.all([getCoursesByCategory(), getCombos()]);
+  return <SiteNavbar groups={groups} combos={combos} />;
 }
 
 async function Footer() {

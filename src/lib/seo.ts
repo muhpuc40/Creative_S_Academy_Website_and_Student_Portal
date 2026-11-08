@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { routes, siteConfig } from "@/config/site";
-import type { CourseCard, CourseDetail } from "@/types/api";
+import type { ComboCard, ComboDetail, CourseCard, CourseDetail } from "@/types/api";
 
 /** "/courses" -> "https://creativesacademy.com/courses" */
 export function absoluteUrl(path = "/"): string {
@@ -161,5 +161,37 @@ export function courseJsonLd(course: CourseDetail, description: string) {
     ...(course.rating.count > 0 && {
       aggregateRating: { "@type": "AggregateRating", ratingValue: course.rating.avg, ratingCount: course.rating.count, bestRating: 5 },
     }),
+  };
+}
+
+/** /combos : the list of combo offers. */
+export function comboListJsonLd(combos: ComboCard[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: combos.map((combo, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(routes.combo(combo)), name: combo.title })),
+  };
+}
+
+/** A combo: an offer of several courses for one price, valid until its deadline. */
+export function comboJsonLd(combo: ComboDetail, description: string) {
+  const url = absoluteUrl(routes.combo(combo));
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: combo.title,
+    description,
+    url,
+    ...(combo.thumbnail && { image: combo.thumbnail }),
+    brand: { "@type": "Brand", name: siteConfig.name },
+    offers: {
+      "@type": "Offer",
+      price: combo.price.final,
+      priceCurrency: "BDT",
+      availability: "https://schema.org/InStock",
+      ...(combo.ends_at && { priceValidUntil: combo.ends_at.slice(0, 10) }),
+      url,
+    },
+    isRelatedTo: combo.courses.map((course) => ({ "@type": "Course", name: course.title, url: absoluteUrl(routes.course(course)) })),
   };
 }

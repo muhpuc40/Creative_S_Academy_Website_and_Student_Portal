@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseGrid, CourseGridSkeleton } from "@/components/site/courses/CourseGrid";
-import { CoursesHeader } from "@/components/site/courses/CoursesHeader";
+import { PageHeader } from "@/components/site/common/PageHeader";
 import { NoCourses } from "@/components/site/courses/NoCourses";
 import { CategoryBar } from "@/components/site/layout/CategoryBar";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -90,7 +90,7 @@ async function AllCourses() {
 
   return (
     <>
-      <CoursesHeader crumbs={crumbs} title="All courses" description={COURSES_DESCRIPTION} />
+      <PageHeader tabs crumbs={crumbs} title="All courses" description={COURSES_DESCRIPTION} />
       {groups.length === 0 ? (
         <Container className="py-12">
           <NoCourses message="No courses are open yet. Please check back soon." />
@@ -128,7 +128,8 @@ async function CategoryCourses({ category }: { category: Category }) {
 
   return (
     <>
-      <CoursesHeader
+      <PageHeader
+        tabs
         crumbs={crumbs}
         title={`${category.name} courses`}
         description={`Every ${category.name} course we offer. Pick one, join the next batch and learn with live classes and real projects.`}
@@ -145,7 +146,7 @@ async function SearchResults({ q }: { q: string }) {
 
   return (
     <>
-      <CoursesHeader crumbs={[homeCrumb, coursesCrumb, { label: "Search" }]} title={`Results for "${q}"`} />
+      <PageHeader tabs crumbs={[homeCrumb, coursesCrumb, { label: "Search" }]} title={`Results for "${q}"`} />
       <CourseList courses={courses} empty={`No course matches "${q}". Try another word, or browse all courses.`} />
     </>
   );
@@ -160,7 +161,7 @@ function CourseList({ courses, empty }: { courses: CourseCard[]; empty: string }
 function Loading() {
   return (
     <>
-      <CoursesHeader crumbs={[homeCrumb, { label: "Courses" }]} title="Courses" />
+      <PageHeader tabs crumbs={[homeCrumb, { label: "Courses" }]} title="Courses" />
       <Container className="py-12">
         <CourseGridSkeleton />
       </Container>

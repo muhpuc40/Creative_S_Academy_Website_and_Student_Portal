@@ -6,6 +6,7 @@ import { SeatsBar } from "./SeatsBar";
 import { CoursePrice, discountLabel } from "@/components/site/course/CoursePrice";
 import { AwardIcon, BookIcon, CalendarIcon, ClipboardIcon, FileIcon, LiveIcon, PlayIcon } from "@/components/ui/Icons";
 import { batchCountdown, formatDuration, plural, type CourseTotals } from "@/lib/course";
+import { courseOffer } from "@/lib/offer";
 import { formatDate, formatTaka } from "@/lib/format";
 import type { CourseDetail } from "@/types/api";
 
@@ -48,7 +49,7 @@ export function EnrollCard({ course, totals }: { course: CourseDetail; totals: C
 
         {batch && <NextBatch batch={batch} />}
 
-        <EnrollActions course={course} />
+        <EnrollActions offer={courseOffer(course)} />
 
         <Includes totals={totals} />
       </div>

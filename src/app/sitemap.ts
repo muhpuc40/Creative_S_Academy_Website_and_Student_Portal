@@ -1,14 +1,15 @@
 import type { MetadataRoute } from "next";
 import { routes } from "@/config/site";
+import { getCombos } from "@/lib/api/combos";
 import { getAllCourses, getCategories } from "@/lib/api/courses";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * /sitemap.xml : the home page, /courses, every category and every published course.
+ * /sitemap.xml : the home page, /courses, every category, every published course and every combo on offer.
  * Only pages that really exist go in here (a sitemap full of 404s hurts SEO).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, courses] = await Promise.all([getCategories(), getAllCourses()]);
+  const [categories, courses, combos] = await Promise.all([getCategories(), getAllCourses(), getCombos()]);
 
   return [
     { url: absoluteUrl(routes.home), changeFrequency: "daily", priority: 1 },
@@ -23,6 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
       ...(course.thumbnail && { images: [course.thumbnail] }),
+    })),
+    ...(combos.length > 0 ? [{ url: absoluteUrl(routes.combos), changeFrequency: "daily" as const, priority: 0.8 }] : []),
+    ...combos.map((combo) => ({
+      url: absoluteUrl(routes.combo(combo)),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+      ...(combo.thumbnail && { images: [combo.thumbnail] }),
     })),
   ];
 }

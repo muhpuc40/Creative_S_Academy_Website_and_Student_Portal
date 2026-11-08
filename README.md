@@ -29,6 +29,8 @@ src/
       page.tsx              Landing page
       courses/page.tsx      /courses, ?category=..., ?q=... (see "Course pages")
       courses/[slug]/       course details page + its share image (opengraph-image.tsx)
+      combos/page.tsx       /combos (see "Combo pages")
+      combos/[slug]/        combo details page
     (dashboard)/            STUDENT DASHBOARD (sidebar + topbar), never indexed
       layout.tsx
       dashboard/page.tsx    /dashboard (placeholder)
@@ -37,13 +39,14 @@ src/
     not-found.tsx  globals.css
   components/
     site/                   only used by the public website
-      layout/               SiteNavbar, CategoryBar, SiteFooter, AllCoursesMenu, search/SearchBox
+      layout/               SiteNavbar, AllCoursesMenu (All courses / Combos menus + phone sidebar), CategoryBar, SiteFooter, search/SearchBox
       landing/              hero/, courses/, static/
-      courses/              /courses page parts: CoursesHeader, CourseGrid, NoCourses
+      courses/              /courses page parts: CourseGrid, NoCourses
+      combos/               combo pages: ComboCard, ComboHero, ComboEnrollCard, ComboCourses, PriceBreakdown
       course/               CourseCard, CoursePrice, StickyEnrollBar
         details/            course details page sections (hero, enroll card, curriculum ...)
       popups/               PopupManager, ModalPopup, CornerPopup
-      common/               WhatsAppButton, LoginDrawer
+      common/               PageHeader (top band of /courses and /combos), WhatsAppButton, LoginDrawer
       SiteUIProvider.tsx    opens/closes the login drawer
     dashboard/              only used by the student dashboard
       layout/               DashboardShell, DashboardSidebar, DashboardTopbar
@@ -78,11 +81,12 @@ src/
 - Every page: `export const metadata = pageMetadata({ title, description, path })` from `@/lib/seo`
   (title, description, canonical URL, Open Graph, Twitter card).
 - `/opengraph-image`: the website share image, used by every page without its own.
-- `/sitemap.xml`: home, `/courses`, every category and every published course.
+- `/sitemap.xml`: home, `/courses`, every category, every published course, `/combos` and every combo on offer.
 - `/robots.txt`: blocks `/dashboard`, `/checkout`, `/api/`. Set `NEXT_PUBLIC_NOINDEX=true`
   on a staging server to block everything.
 - JSON-LD: EducationalOrganization + WebSite (with a site search box) on the home page;
-  BreadcrumbList + ItemList on `/courses`; Course (price, batches, rating) + BreadcrumbList on a course page.
+  BreadcrumbList + ItemList on `/courses` and `/combos`; Course (price, batches, rating) + BreadcrumbList on a course page;
+  Product (price, valid until the deadline, its courses) + BreadcrumbList on a combo page.
 - Google Search Console: put the verification code in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`.
 - Course pages have their own share image: `app/(site)/courses/[slug]/opengraph-image.tsx`
   (title, category, price, next batch, thumbnail). Pass `image: null` to `pageMetadata()` for such pages.
@@ -112,6 +116,24 @@ Enter opens `/courses?q=...` (results page, not indexed). Recent searches are ke
   (stages + modules, free preview videos), batches, fee and installments, reviews, FAQ,
   related courses, and a bottom Enroll bar on phones.
 
+## Combo pages
+
+Several courses sold together for one price (admin: Sales > Combo offers).
+
+| URL | Shows |
+|-----|-------|
+| `/combos` | every combo on offer (3 per row): picture, its courses, price, deadline |
+| `/combos/full-stack-developer-pack` | one combo (API: `GET /api/v1/combos/{slug}`; ended or unknown: 404 page) |
+
+- Navbar: "Combos" beside "All courses" opens a menu of every combo (desktop). On phones and tablets
+  there is no extra button: the "All courses" sidebar lists the combos under the course categories.
+  Both are left out when there is no combo on offer.
+- Combo page: hero, combo card (price, you save, countdown to the deadline, Enroll / Share,
+  the courses inside), each course with a "View full course" link, the price breakdown, and the
+  bottom Enroll bar on phones. Only what the API sends; no other combos.
+- The Enroll buttons and the bottom bar take an `Offer` (`src/lib/offer.ts`): a course or a combo.
+  The combo checkout link is `/checkout?combo={id}` (`routes.enrollCombo`, not built yet).
+
 ## Caching
 
 API data is cached with `"use cache"` + `cacheLife("minutes")`, so pages are prerendered
@@ -130,6 +152,7 @@ shows "encountered uncached data during prerendering or a navigation" for the la
 | `getHomeData()` | `GET /home` | root + site layout (settings), home page (hero, display) |
 | `getCatalog()` | `GET /categories` (every category with its published courses) | every course list: navbar menu, footer, home, `/courses`, a category, search results, related courses, sitemap |
 | `getCourse(slug)` | `GET /courses/{slug}` | course page + its share image |
+| `getCombos()` / `getCombo(slug)` | `GET /combos`, `GET /combos/{slug}` | `/combos`, a combo page, sitemap |
 | `getPopups()` | `GET /popups` | site layout (popups on every page) |
 
 So a page costs the API 3 requests (4 on a course page), however many categories there are.

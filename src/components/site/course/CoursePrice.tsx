@@ -1,8 +1,10 @@
 import { formatTaka, cn } from "@/lib/format";
 import type { CoursePrice as Price } from "@/types/api";
 
-/** Final price, with the old price struck through when there is a discount. */
-export function CoursePrice({ price, size = "md", className }: { price: Price | null; size?: "md" | "lg" | "xl"; className?: string }) {
+type Props = { price: Pick<Price, "final" | "actual"> | null; size?: "md" | "lg" | "xl"; className?: string };
+
+/** Final price, with the old price struck through when there is a discount (a course's or a combo's). */
+export function CoursePrice({ price, size = "md", className }: Props) {
   if (!price) return <span className={cn("text-sm text-muted", className)}>Price coming soon</span>;
 
   const isFree = price.final <= 0;

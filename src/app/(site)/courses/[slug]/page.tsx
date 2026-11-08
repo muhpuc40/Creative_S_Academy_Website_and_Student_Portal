@@ -20,6 +20,7 @@ import { Container } from "@/components/ui/Container";
 import { routes, siteConfig } from "@/config/site";
 import { getAllCourses, getCourse, getRelatedCourses } from "@/lib/api/courses";
 import { courseTotals, metaDescription } from "@/lib/course";
+import { courseOffer } from "@/lib/offer";
 import { breadcrumbJsonLd, courseJsonLd, pageMetadata } from "@/lib/seo";
 import type { CourseDetail } from "@/types/api";
 
@@ -113,7 +114,7 @@ async function Course({ params }: { params: PageProps<"/courses/[slug]">["params
 
       {/* phones and tablets: price + Enroll stay at the bottom of the screen */}
       <div className="lg:hidden">
-        <StickyEnrollBar course={course} />
+        <StickyEnrollBar offer={courseOffer(course)} />
       </div>
 
       <JsonLd data={[courseJsonLd(course, describe(course)), breadcrumbJsonLd(crumbs, routes.course(course))]} />

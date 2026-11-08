@@ -38,6 +38,29 @@ export type CourseCard = {
   batch: CourseBatch | null;
 };
 
+// ---- Combo offers: several courses for one price (GET /api/v1/combos, /api/v1/combos/{slug}) ----
+
+/** courses_total = the courses' own prices added up; final = what the combo costs. */
+export type ComboPrice = { courses_total: number; final: number; you_save: number };
+
+export type ComboCard = {
+  id: number;
+  title: string;
+  slug: string;
+  description: string | null;
+  thumbnail: string | null;
+  course_count: number;
+  courses: { id: number; title: string; slug: string }[];
+  price: ComboPrice;
+  ends_at: string | null;
+};
+
+export type ComboDetail = Omit<ComboCard, "course_count" | "courses"> & {
+  /** every course inside, as a full course card */
+  courses: CourseCard[];
+  starts_at: string | null;
+};
+
 // ---- Course details page (GET /api/v1/courses/{slug}) ----
 
 /** Lesson kinds inside a module (backend: App\Enums\ItemType). */

@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/Container";
 
-/** Placeholder of the course page while it loads (only seen on a course's very first visit). */
+/** Placeholder of a course or combo page while it loads (only seen on its very first visit). */
 export function CourseSkeleton() {
   const bar = "animate-pulse rounded-full";
   return (

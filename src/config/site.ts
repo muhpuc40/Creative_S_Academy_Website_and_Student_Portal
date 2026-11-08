@@ -50,5 +50,8 @@ export const routes = {
   search: (q: string) => `/courses?q=${encodeURIComponent(q)}`,
   course: (course: { slug: string }) => `/courses/${course.slug}`,
   enroll: (course: { id: number }) => `/checkout?course=${course.id}`, // not built
+  combos: "/combos",
+  combo: (combo: { slug: string }) => `/combos/${combo.slug}`,
+  enrollCombo: (combo: { id: number }) => `/checkout?combo=${combo.id}`, // not built
   dashboard: "/dashboard",
 } as const;

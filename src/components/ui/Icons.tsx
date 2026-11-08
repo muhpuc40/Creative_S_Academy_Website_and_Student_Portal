@@ -197,6 +197,13 @@ export const LogOutIcon = (p: IconProps) => (
   </svg>
 );
 
+export const PackageIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+    <path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5" />
+  </svg>
+);
+
 export const GridIcon = (p: IconProps) => (
   <svg {...base} {...p}>
     <rect x="3" y="3" width="7" height="7" rx="1" />

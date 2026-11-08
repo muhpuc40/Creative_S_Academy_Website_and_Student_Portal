@@ -5,11 +5,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Logo } from "@/components/shared/Logo";
-import { ArrowRightIcon, BookIcon, CalendarIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, UsersIcon } from "@/components/ui/Icons";
+import { ArrowRightIcon, BookIcon, CalendarIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, PackageIcon, UsersIcon } from "@/components/ui/Icons";
 import { routes } from "@/config/site";
-import { cn, formatDate } from "@/lib/format";
+import { plural } from "@/lib/course";
+import { cn, formatDate, formatTaka } from "@/lib/format";
+import { savePercent } from "@/lib/offer";
 import type { CategoryWithCourses } from "@/lib/api/courses";
-import type { CourseCard } from "@/types/api";
+import type { ComboCard, CourseCard } from "@/types/api";
+
+// The navbar's menus: "All courses" and "Combos" (desktop), and the sidebar with both (phones / tablets).
 
 type Props = {
   groups: CategoryWithCourses[];
@@ -18,7 +22,7 @@ type Props = {
 
 /**
  * Desktop (lg and up): full-width "All courses" menu under the navbar.
- * Categories on the left, the active category's courses on the right
+ * Categories on the left (click one to pick it), the picked category's courses on the right
  * (that list scrolls inside and is never taller than the left side).
  */
 export function AllCoursesMenu({ groups, onClose }: Props) {
@@ -38,12 +42,31 @@ export function AllCoursesMenu({ groups, onClose }: Props) {
   );
 }
 
+/** Desktop (lg and up): full-width "Combos" menu under the navbar, every combo on offer. */
+export function CombosMenu({ combos, onClose }: { combos: ComboCard[]; onClose: () => void }) {
+  return (
+    <div className="scrollbar-slim hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white shadow-2xl shadow-ink/10 lg:block">
+      <div className="mx-auto max-w-7xl px-8 py-8">
+        <MenuHeading>Combo offers</MenuHeading>
+        <ul className="mt-5 grid grid-cols-3 gap-3">
+          {combos.map((combo) => (
+            <li key={combo.id}>
+              <MenuCombo combo={combo} onClick={onClose} />
+            </li>
+          ))}
+        </ul>
+        <AllCombosButton onClose={onClose} className="mx-auto w-fit px-10" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Phones / tablets (below lg): "All courses" as a sidebar that slides in from the left.
- * Each category opens its courses right under it (accordion).
+ * Each category opens its courses right under it (accordion); the combo offers are listed below.
  * Rendered in a portal: the navbar moves (hide on scroll), which would break a fixed panel inside it.
  */
-export function AllCoursesDrawer({ groups, onClose }: Props) {
+export function AllCoursesDrawer({ groups, combos, onClose }: Props & { combos: ComboCard[] }) {
   const [activeId, setActiveId] = useState<number | null>(groups[0]?.category.id ?? null);
 
   return createPortal(
@@ -66,6 +89,19 @@ export function AllCoursesDrawer({ groups, onClose }: Props) {
             <p className="text-sm text-muted">Courses are coming soon.</p>
           ) : (
             <MobileMenu groups={groups} activeId={activeId} onActive={setActiveId} onClose={onClose} />
+          )}
+          {combos.length > 0 && (
+            <div className="mt-8">
+              <MenuHeading>Combo offers</MenuHeading>
+              <ul className="mt-4 space-y-2">
+                {combos.map((combo) => (
+                  <li key={combo.id}>
+                    <MenuCombo combo={combo} onClick={onClose} compact />
+                  </li>
+                ))}
+              </ul>
+              <AllCombosButton onClose={onClose} />
+            </div>
           )}
         </div>
       </aside>
@@ -99,8 +135,6 @@ function DesktopMenu({
               <button
                 key={category.id}
                 type="button"
-                onMouseEnter={() => onActive(category.id)}
-                onFocus={() => onActive(category.id)}
                 onClick={() => onActive(category.id)}
                 aria-pressed={selected}
                 className={cn(
@@ -166,9 +200,7 @@ function MobileMenu({
             <li key={category.id} className={cn("overflow-hidden rounded-2xl transition", open ? "bg-soft ring-1 ring-brand/20" : "bg-soft/60")}>
               <button
                 type="button"
-                // a mouse hover opens it; on touch screens a tap opens / closes it
-                onPointerEnter={(e) => e.pointerType === "mouse" && onActive(category.id)}
-                onClick={(e) => (e.nativeEvent as PointerEvent).pointerType === "mouse" ? onActive(category.id) : onActive(open ? null : category.id)}
+                onClick={() => onActive(open ? null : category.id)}
                 aria-expanded={open}
                 className="flex w-full items-center gap-3 p-3 text-left"
               >
@@ -230,6 +262,18 @@ function AllCoursesButton({ onClose }: { onClose: () => void }) {
   );
 }
 
+function AllCombosButton({ onClose, className }: { onClose: () => void; className?: string }) {
+  return (
+    <Link
+      href={routes.combos}
+      onClick={onClose}
+      className={cn("mt-5 flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink font-semibold text-white transition hover:bg-brand-dark", className)}
+    >
+      All combo offers <ArrowRightIcon className="size-5" />
+    </Link>
+  );
+}
+
 function ViewAllLink({ slug, onClose }: { slug: string; onClose: () => void }) {
   return (
     <Link href={routes.category(slug)} onClick={onClose} className="shrink-0 rounded-lg bg-soft px-3 py-1.5 text-sm font-semibold text-brand-purple hover:bg-line">
@@ -264,6 +308,30 @@ function MenuCourse({ course, onClick, compact = false }: { course: CourseCard; 
             )}
           </span>
         )}
+      </span>
+    </Link>
+  );
+}
+
+function MenuCombo({ combo, onClick, compact = false }: { combo: ComboCard; onClick: () => void; compact?: boolean }) {
+  const save = savePercent(combo.price);
+
+  return (
+    <Link href={routes.combo(combo)} onClick={onClick} className="flex h-full gap-3 rounded-xl bg-soft p-2.5 transition hover:bg-line">
+      <span className={cn("bg-brand-gradient relative grid aspect-video shrink-0 place-items-center self-start overflow-hidden rounded-lg text-white", compact ? "w-20" : "w-28")}>
+        {combo.thumbnail ? (
+          <Image src={combo.thumbnail} alt="" fill sizes={compact ? "80px" : "112px"} className="object-cover" />
+        ) : (
+          <PackageIcon className="size-5" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-sm font-semibold text-ink">{combo.title}</span>
+        <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-muted">
+          <span className="rounded-md bg-white px-1.5 py-0.5">{plural(combo.course_count, "course")}</span>
+          {save > 0 && <span className="rounded-md bg-brand/10 px-1.5 py-0.5 font-semibold text-brand">Save {save}%</span>}
+          <span className="font-semibold text-brand-purple">{formatTaka(combo.price.final)}</span>
+        </span>
       </span>
     </Link>
   );
