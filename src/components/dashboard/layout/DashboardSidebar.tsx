@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CloseIcon, LogOutIcon } from "@/components/ui/Icons";
+import { CloseIcon } from "@/components/ui/Icons";
+import { LogoutButton } from "./LogoutButton";
 import { activeNavItem, dashboardNav } from "@/config/dashboard";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/format";
@@ -68,10 +69,7 @@ export function DashboardSidebar({ open, onClose }: Props) {
         </nav>
 
         <div className="border-t border-white/10 p-3">
-          {/* TODO(auth): call the logout route handler */}
-          <button type="button" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
-            <LogOutIcon className="size-5" /> Log out
-          </button>
+          <LogoutButton />
         </div>
       </aside>
     </>

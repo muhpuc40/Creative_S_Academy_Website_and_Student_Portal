@@ -6,7 +6,7 @@ import { BellIcon, MenuIcon } from "@/components/ui/Icons";
 import { activeNavItem } from "@/config/dashboard";
 
 /** Top bar of the student dashboard: page title, notifications and the student's avatar. */
-export function DashboardTopbar({ onMenu }: { onMenu: () => void }) {
+export function DashboardTopbar({ onMenu, account }: { onMenu: () => void; account: React.ReactNode }) {
   const pathname = usePathname();
   const title = activeNavItem(pathname)?.label ?? "Dashboard";
 
@@ -25,10 +25,7 @@ export function DashboardTopbar({ onMenu }: { onMenu: () => void }) {
         <button type="button" aria-label="Notifications" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-soft">
           <BellIcon />
         </button>
-        {/* TODO(auth): show the logged-in student's name / avatar */}
-        <span className="bg-brand-gradient grid size-9 place-items-center rounded-full text-sm font-semibold text-white" aria-label="Your account">
-          S
-        </span>
+        {account}
       </div>
     </header>
   );

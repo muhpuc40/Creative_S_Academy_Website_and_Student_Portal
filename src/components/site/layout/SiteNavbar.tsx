@@ -6,11 +6,12 @@ import { AllCoursesDrawer, AllCoursesMenu, CombosMenu } from "./AllCoursesMenu";
 import { SearchBox } from "./search/SearchBox";
 import { Logo } from "@/components/shared/Logo";
 import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { ChevronDownIcon, CloseIcon, GridIcon, SearchIcon } from "@/components/ui/Icons";
 import { useSiteUI } from "@/components/site/SiteUIProvider";
 import { routes } from "@/config/site";
 import { useOverlay } from "@/hooks/useOverlay";
+import { useSignedIn } from "@/hooks/useSignedIn";
 import { cn } from "@/lib/format";
 import type { CategoryWithCourses } from "@/lib/api/courses";
 import type { ComboCard } from "@/types/api";
@@ -27,6 +28,7 @@ import type { ComboCard } from "@/types/api";
  */
 export function SiteNavbar({ groups, combos }: { groups: CategoryWithCourses[]; combos: ComboCard[] }) {
   const { openLogin } = useSiteUI();
+  const signedIn = useSignedIn();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<"courses" | "combos" | null>(null);
@@ -137,9 +139,15 @@ export function SiteNavbar({ groups, combos }: { groups: CategoryWithCourses[]; 
               </button>
             )}
 
-            <Button size="sm" onClick={openLogin} className="h-10 px-5">
-              Login
-            </Button>
+            {signedIn ? (
+              <LinkButton href={routes.dashboard} size="sm" className="h-10 px-5">
+                Dashboard
+              </LinkButton>
+            ) : (
+              <Button size="sm" onClick={() => openLogin()} className="h-10 px-5">
+                Login
+              </Button>
+            )}
           </div>
         </Container>
 

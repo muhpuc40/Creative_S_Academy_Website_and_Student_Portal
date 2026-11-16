@@ -1,13 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import type { AuthMode } from "@/components/site/auth/AuthForm";
 
 // Global UI state shared by components that are far apart in the tree
 // (e.g. the Navbar "Login" button opens the LoginDrawer).
 
 type UIState = {
   loginOpen: boolean;
-  openLogin: () => void;
+  /** What the login sidebar shows: log in, or create an account. */
+  loginMode: AuthMode;
+  openLogin: (mode?: AuthMode) => void;
+  setLoginMode: (mode: AuthMode) => void;
   closeLogin: () => void;
 };
 
@@ -15,10 +19,17 @@ const UIContext = createContext<UIState | null>(null);
 
 export function SiteUIProvider({ children }: { children: React.ReactNode }) {
   const [loginOpen, setLoginOpen] = useState(false);
-  const openLogin = useCallback(() => setLoginOpen(true), []);
+  const [loginMode, setLoginMode] = useState<AuthMode>("login");
+  const openLogin = useCallback((mode: AuthMode = "login") => {
+    setLoginMode(mode);
+    setLoginOpen(true);
+  }, []);
   const closeLogin = useCallback(() => setLoginOpen(false), []);
 
-  const value = useMemo(() => ({ loginOpen, openLogin, closeLogin }), [loginOpen, openLogin, closeLogin]);
+  const value = useMemo(
+    () => ({ loginOpen, loginMode, openLogin, setLoginMode, closeLogin }),
+    [loginOpen, loginMode, openLogin, closeLogin],
+  );
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 }
 

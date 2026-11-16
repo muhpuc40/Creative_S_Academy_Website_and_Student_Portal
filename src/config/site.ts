@@ -54,4 +54,7 @@ export const routes = {
   combo: (combo: { slug: string }) => `/combos/${combo.slug}`,
   enrollCombo: (combo: { id: number }) => `/checkout?combo=${combo.id}`, // not built
   dashboard: "/dashboard",
+  login: "/login",
+  register: "/register",
+  forgotPassword: "/forgot-password",
 } as const;

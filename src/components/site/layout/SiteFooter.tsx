@@ -31,6 +31,8 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <FooterLink href={routes.home}>Home</FooterLink>
           <FooterLink href={routes.courses}>All courses</FooterLink>
           <FooterLink href={siteConfig.certificateSite}>Verify a certificate</FooterLink>
+          <FooterLink href={routes.login}>Student login</FooterLink>
+          <FooterLink href={routes.register}>Create an account</FooterLink>
         </FooterColumn>
 
         <FooterColumn title="Categories">
