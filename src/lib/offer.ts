@@ -1,4 +1,4 @@
-import { routes } from "@/config/site";
+import type { CartItem } from "@/components/site/cart/EnrollLink";
 import type { ComboPrice, CoursePrice } from "@/types/api";
 
 /**
@@ -11,21 +11,22 @@ export type Offer = {
   title: string;
   /** actual = the price before any discount */
   price: { final: number; actual: number } | null;
-  href: string;
+  /** What "Enroll now" puts in the cart. */
+  item: CartItem;
 };
 
-export const courseOffer = (course: { id: number; title: string; price: CoursePrice | null }): Offer => ({
+export const courseOffer = (course: { id: number; title: string; slug: string; price: CoursePrice | null }): Offer => ({
   pixelId: String(course.id),
   title: course.title,
   price: course.price,
-  href: routes.enroll(course),
+  item: { kind: "course", slug: course.slug },
 });
 
-export const comboOffer = (combo: { id: number; title: string; price: ComboPrice }): Offer => ({
+export const comboOffer = (combo: { id: number; title: string; slug: string; price: ComboPrice }): Offer => ({
   pixelId: `combo-${combo.id}`,
   title: combo.title,
   price: { final: combo.price.final, actual: combo.price.courses_total },
-  href: routes.enrollCombo(combo),
+  item: { kind: "combo", slug: combo.slug },
 });
 
 /** 30600 -> 22950 = 25 (% saved). 0 when nothing is saved. */

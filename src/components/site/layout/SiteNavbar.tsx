@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AllCoursesDrawer, AllCoursesMenu, CombosMenu } from "./AllCoursesMenu";
@@ -7,11 +8,12 @@ import { SearchBox } from "./search/SearchBox";
 import { Logo } from "@/components/shared/Logo";
 import { Container } from "@/components/ui/Container";
 import { Button, LinkButton } from "@/components/ui/Button";
-import { ChevronDownIcon, CloseIcon, GridIcon, SearchIcon } from "@/components/ui/Icons";
+import { CartIcon, ChevronDownIcon, CloseIcon, GridIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
 import { useSiteUI } from "@/components/site/SiteUIProvider";
 import { routes } from "@/config/site";
 import { useOverlay } from "@/hooks/useOverlay";
 import { useSignedIn } from "@/hooks/useSignedIn";
+import { cartCount, useCart } from "@/lib/cart/client";
 import { cn } from "@/lib/format";
 import type { CategoryWithCourses } from "@/lib/api/courses";
 import type { ComboCard } from "@/types/api";
@@ -22,13 +24,14 @@ import type { ComboCard } from "@/types/api";
  * - Hides on scroll down, comes back on scroll up.
  * - Search (phones: slides down from the top), "All courses" and "Combos" (desktop: a full-width
  *   menu each; phones / tablets: one sidebar from the left with the categories, then the combos)
- *   and Login (sidebar from the right).
+ *   the cart (with how many things are in it) and Login (sidebar from the right).
  * - Sets data-nav-hidden on <html> while hidden, so sticky parts of a page can move
  *   up into its place (see the sticky-under-nav utility in globals.css).
  */
 export function SiteNavbar({ groups, combos }: { groups: CategoryWithCourses[]; combos: ComboCard[] }) {
   const { openLogin } = useSiteUI();
   const signedIn = useSignedIn();
+  const inCart = cartCount(useCart());
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<"courses" | "combos" | null>(null);
@@ -98,7 +101,8 @@ export function SiteNavbar({ groups, combos }: { groups: CategoryWithCourses[]; 
 
           <SearchBox categories={categories} className="hidden w-full max-w-sm md:block lg:max-w-md" />
 
-          <div className="ml-auto flex items-center gap-2">
+          {/* phones: tighter, and Dashboard is an icon, so logo + search + menu + cart + account fit on 360px */}
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               // the search ignores "outside" clicks on this button, so this click alone opens / closes it
@@ -139,12 +143,39 @@ export function SiteNavbar({ groups, combos }: { groups: CategoryWithCourses[]; 
               </button>
             )}
 
+            <Link
+              href={routes.checkout}
+              aria-label={inCart ? `Cart, ${inCart} item${inCart === 1 ? "" : "s"}` : "Cart"}
+              title="Cart"
+              className="relative grid size-10 place-items-center rounded-full text-ink hover:bg-soft hover:text-brand"
+            >
+              <CartIcon className="size-5" />
+              {inCart > 0 && (
+                <span className="bg-brand-gradient absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold leading-5 text-white">
+                  {inCart}
+                </span>
+              )}
+            </Link>
+
             {signedIn ? (
-              <LinkButton href={routes.dashboard} size="sm" className="h-10 px-5">
-                Dashboard
-              </LinkButton>
+              <>
+                {/* phones: a round icon (room for the cart); bigger screens: the full button */}
+                <Link
+                  href={routes.dashboard}
+                  aria-label="Dashboard"
+                  title="Dashboard"
+                  className="bg-brand-gradient grid size-10 place-items-center rounded-full text-white shadow-md shadow-brand/25 sm:hidden"
+                >
+                  <UserIcon className="size-5" />
+                </Link>
+                <span className="hidden sm:block">
+                  <LinkButton href={routes.dashboard} size="sm" className="h-10 px-5">
+                    Dashboard
+                  </LinkButton>
+                </span>
+              </>
             ) : (
-              <Button size="sm" onClick={() => openLogin()} className="h-10 px-5">
+              <Button size="sm" onClick={() => openLogin()} className="h-10 px-3.5 sm:px-5">
                 Login
               </Button>
             )}

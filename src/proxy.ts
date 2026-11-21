@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /**
  * Quick login checks before the page renders (cookie presence only; the dashboard still asks
  * Laravel who the student is, and signs out an expired token).
- *  - /dashboard/... while logged out                     -> /login?next=/dashboard/...
+ *  - /dashboard/... or /checkout while logged out       -> /login?next=/dashboard/... (back there after login)
  *  - /login, /register, /forgot-password while logged in -> ?next=... (same site only) or /dashboard,
  *    whatever else is in the URL (e.g. an old ?expired=1 link)
  *
@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
   const signedIn = Boolean(request.cookies.get(TOKEN_COOKIE)?.value);
 
-  if (pathname.startsWith("/dashboard") && !signedIn) {
+  if ((pathname.startsWith("/dashboard") || pathname === "/checkout") && !signedIn) {
     const url = new URL("/login", request.url);
     url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
@@ -37,5 +37,5 @@ function safeNext(next: string | null): string {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register", "/forgot-password"],
+  matcher: ["/dashboard/:path*", "/checkout", "/login", "/register", "/forgot-password"],
 };

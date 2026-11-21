@@ -2,6 +2,7 @@ import Image from "next/image";
 import { BackgroundGlow } from "./BackgroundGlow";
 import { HeroCarousel } from "./HeroCarousel";
 import { CoursePrice, discountLabel } from "@/components/site/course/CoursePrice";
+import { EnrollLink } from "@/components/site/cart/EnrollLink";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { CalendarIcon, UsersIcon } from "@/components/ui/Icons";
@@ -80,9 +81,7 @@ function HeroSlide({ course, first }: { course: CourseCard; first: boolean }) {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <LinkButton href={routes.enroll(course)} size="lg" className="uppercase tracking-wide">
-            Enroll now
-          </LinkButton>
+          <EnrollLink item={{ kind: "course", slug: course.slug }} size="lg" className="uppercase tracking-wide" />
           <LinkButton href={routes.course(course)} size="lg" variant="outline">
             View details
           </LinkButton>

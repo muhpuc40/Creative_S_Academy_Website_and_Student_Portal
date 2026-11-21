@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CoursePrice } from "./CoursePrice";
-import { LinkButton } from "@/components/ui/Button";
+import { EnrollLink } from "@/components/site/cart/EnrollLink";
 import { Container } from "@/components/ui/Container";
 import type { Offer } from "@/lib/offer";
 import { trackEvent } from "@/lib/pixel";
@@ -43,9 +43,7 @@ export function StickyEnrollBar({ offer }: { offer: Offer }) {
           <p className="hidden truncate text-sm font-medium text-ink sm:block">{offer.title}</p>
           <CoursePrice price={offer.price} size="lg" />
         </div>
-        <LinkButton href={offer.href} size="lg" onClick={onEnroll} className="shrink-0 uppercase tracking-wide">
-          Enroll now
-        </LinkButton>
+        <EnrollLink item={offer.item} size="lg" onClick={onEnroll} className="shrink-0 uppercase tracking-wide" />
       </Container>
     </div>
   );

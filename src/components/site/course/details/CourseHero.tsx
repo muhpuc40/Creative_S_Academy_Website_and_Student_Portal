@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Stars } from "./Stars";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
+import { EnrollLink } from "@/components/site/cart/EnrollLink";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { BookIcon, CalendarIcon, ClockIcon, LiveIcon } from "@/components/ui/Icons";
@@ -71,9 +72,7 @@ export function CourseHero({ course, totals, crumbs }: { course: CourseDetail; t
           )}
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton href={routes.enroll(course)} size="lg" className="uppercase tracking-wide">
-              Enroll now
-            </LinkButton>
+            <EnrollLink item={{ kind: "course", slug: course.slug }} size="lg" className="uppercase tracking-wide" />
             {course.curriculum.length > 0 && (
               <LinkButton href="#curriculum" size="lg" variant="glass">
                 View curriculum

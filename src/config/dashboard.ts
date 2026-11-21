@@ -9,7 +9,7 @@ import {
   WalletIcon,
 } from "@/components/ui/Icons";
 
-// Student dashboard sidebar. Only /dashboard exists for now; the others are planned pages.
+// Student dashboard sidebar. Built: Dashboard, My courses, Payments; the others are planned pages.
 export const dashboardNav = [
   { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
   { label: "My courses", href: "/dashboard/courses", icon: BookIcon },

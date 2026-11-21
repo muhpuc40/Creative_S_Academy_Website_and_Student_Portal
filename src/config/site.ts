@@ -49,11 +49,14 @@ export const routes = {
   category: (slug: string) => `/courses?category=${encodeURIComponent(slug)}`,
   search: (q: string) => `/courses?q=${encodeURIComponent(q)}`,
   course: (course: { slug: string }) => `/courses/${course.slug}`,
-  enroll: (course: { id: number }) => `/checkout?course=${course.id}`, // not built
+  /** The cart (lib/cart): "Enroll now" adds to it and opens this page. */
+  checkout: "/checkout",
   combos: "/combos",
   combo: (combo: { slug: string }) => `/combos/${combo.slug}`,
-  enrollCombo: (combo: { id: number }) => `/checkout?combo=${combo.id}`, // not built
   dashboard: "/dashboard",
+  myCourses: "/dashboard/courses",
+  payments: "/dashboard/payments",
+  order: (order: { id: number }) => `/dashboard/payments/${order.id}`,
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",

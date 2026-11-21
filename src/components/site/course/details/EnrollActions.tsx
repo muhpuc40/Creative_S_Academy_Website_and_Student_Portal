@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LinkButton } from "@/components/ui/Button";
+import { EnrollLink } from "@/components/site/cart/EnrollLink";
 import { ArrowUpRightIcon, CheckIcon } from "@/components/ui/Icons";
 import type { Offer } from "@/lib/offer";
 import { trackEvent } from "@/lib/pixel";
@@ -32,14 +32,12 @@ export function EnrollActions({ offer }: { offer: Offer }) {
 
   return (
     <div className="flex gap-2">
-      <LinkButton
-        href={offer.href}
+      <EnrollLink
+        item={offer.item}
         size="lg"
         className="flex-1 uppercase tracking-wide"
         onClick={() => trackEvent("InitiateCheckout", { content_ids: [offer.pixelId], content_name: offer.title, value, currency: "BDT" })}
-      >
-        Enroll now
-      </LinkButton>
+      />
       <button
         type="button"
         onClick={share}

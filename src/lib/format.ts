@@ -14,6 +14,22 @@ export function formatDate(value: string | null): string | null {
   return `${d} ${months[m - 1]} ${y}`;
 }
 
+/** ISO time -> "21 Nov 2026, 3:45 PM" in Bangladesh time (fixed zone, so server and browser match). */
+export function formatDateTime(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }

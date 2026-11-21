@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AwardIcon, BookIcon, ClipboardIcon, VideoIcon } from "@/components/ui/Icons";
+import { routes } from "@/config/site";
 import { getCurrentStudent } from "@/lib/auth/session";
+import { studentGet } from "@/lib/student/server";
 
-// The numbers are placeholders until the student APIs (my courses, classes, ...) are ready.
+// Enrolled courses is live; the other numbers are placeholders until their student APIs are ready.
 const CARDS = [
-  { label: "Enrolled courses", icon: BookIcon },
   { label: "Upcoming live classes", icon: VideoIcon },
   { label: "Pending assignments", icon: ClipboardIcon },
   { label: "Certificates", icon: AwardIcon },
@@ -18,6 +20,17 @@ export default function DashboardPage() {
       </Suspense>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Link href={routes.myCourses} className="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40">
+          <span className="grid size-10 place-items-center rounded-xl bg-soft text-brand">
+            <BookIcon className="size-5" />
+          </span>
+          <p className="mt-4 text-3xl font-bold text-ink">
+            <Suspense fallback="–">
+              <EnrolledCount />
+            </Suspense>
+          </p>
+          <p className="text-sm text-muted">Enrolled courses</p>
+        </Link>
         {CARDS.map(({ label, icon: Icon }) => (
           <div key={label} className="rounded-2xl border border-line bg-white p-5">
             <span className="grid size-10 place-items-center rounded-xl bg-soft text-brand">
@@ -30,6 +43,11 @@ export default function DashboardPage() {
       </div>
     </div>
   );
+}
+
+async function EnrolledCount() {
+  const res = await studentGet("/enrollments");
+  return Array.isArray(res.data.data) ? res.data.data.length : "–";
 }
 
 async function StudentGreeting() {

@@ -1,8 +1,8 @@
+import { EnrollLink } from "@/components/site/cart/EnrollLink";
 import { LinkButton } from "@/components/ui/Button";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { BookIcon, CalendarIcon, WalletIcon, AwardIcon } from "@/components/ui/Icons";
-import { routes } from "@/config/site";
 import { plural } from "@/lib/course";
 import { formatDate, formatTaka } from "@/lib/format";
 import { savePercent } from "@/lib/offer";
@@ -57,9 +57,7 @@ export function ComboHero({ combo, crumbs }: { combo: ComboDetail; crumbs: Crumb
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton href={routes.enrollCombo(combo)} size="lg" className="uppercase tracking-wide">
-              Enroll now
-            </LinkButton>
+            <EnrollLink item={{ kind: "combo", slug: combo.slug }} size="lg" className="uppercase tracking-wide" />
             <LinkButton href="#courses" size="lg" variant="glass">
               See the courses
             </LinkButton>

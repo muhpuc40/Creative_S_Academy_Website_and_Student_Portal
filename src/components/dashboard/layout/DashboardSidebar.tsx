@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { CloseIcon } from "@/components/ui/Icons";
 import { LogoutButton } from "./LogoutButton";
 import { activeNavItem, dashboardNav } from "@/config/dashboard";
@@ -17,9 +18,6 @@ type Props = {
 
 /** Dark sidebar of the student dashboard. Fixed on desktop, a drawer on phones. */
 export function DashboardSidebar({ open, onClose }: Props) {
-  const pathname = usePathname();
-  const active = activeNavItem(pathname);
-
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-ink/50 lg:hidden" onClick={onClose} aria-hidden />}
@@ -45,27 +43,11 @@ export function DashboardSidebar({ open, onClose }: Props) {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="space-y-1">
-            {dashboardNav.map((item) => {
-              const Icon = item.icon;
-              const isActive = item.href === active?.href;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onClose}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                      isActive ? "bg-brand-gradient text-white shadow-lg shadow-brand/30" : "text-white/70 hover:bg-white/10 hover:text-white",
-                    )}
-                  >
-                    <Icon className="size-5" /> {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {/* pages with an id in the URL (/dashboard/payments/12) only know the path at request time:
+              the links show at once, the highlight of the current one follows */}
+          <Suspense fallback={<NavLinks activeHref={null} onClose={onClose} />}>
+            <ActiveNavLinks onClose={onClose} />
+          </Suspense>
         </nav>
 
         <div className="border-t border-white/10 p-3">
@@ -73,5 +55,35 @@ export function DashboardSidebar({ open, onClose }: Props) {
         </div>
       </aside>
     </>
+  );
+}
+
+function ActiveNavLinks({ onClose }: { onClose: () => void }) {
+  return <NavLinks activeHref={activeNavItem(usePathname())?.href ?? null} onClose={onClose} />;
+}
+
+function NavLinks({ activeHref, onClose }: { activeHref: string | null; onClose: () => void }) {
+  return (
+    <ul className="space-y-1">
+      {dashboardNav.map((item) => {
+        const Icon = item.icon;
+        const isActive = item.href === activeHref;
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              onClick={onClose}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                isActive ? "bg-brand-gradient text-white shadow-lg shadow-brand/30" : "text-white/70 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <Icon className="size-5" /> {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

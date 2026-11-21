@@ -6,7 +6,7 @@ import { ChevronDownIcon } from "@/components/ui/Icons";
 const FAQS = [
   {
     q: "How do I pay for a course?",
-    a: "Send the amount to one of our payment accounts (mobile banking or bank), then submit the transaction ID and a screenshot. Our team verifies it and your course opens.",
+    a: "Send the amount to one of our payment accounts (mobile banking or bank), then submit the transaction ID (TrxID). Our team verifies it and your course opens.",
   },
   {
     q: "Can I pay in installments?",

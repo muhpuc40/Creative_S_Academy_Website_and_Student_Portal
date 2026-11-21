@@ -1,5 +1,5 @@
-// Server only: calls the Laravel student auth API from the /api/auth/* route handlers and the
-// dashboard. The browser never talks to Laravel directly for auth, so the token stays server-side.
+// Server only: calls the Laravel student API from the /api/auth/* and /api/student/* route handlers
+// and the dashboard. The browser never talks to Laravel directly, so the token stays server-side.
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 
