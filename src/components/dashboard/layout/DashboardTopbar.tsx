@@ -15,7 +15,7 @@ export function DashboardTopbar({ onMenu, account }: { onMenu: () => void; accou
       </button>
 
       <h1 className="truncate text-lg font-semibold text-ink">
-        {/* pages with an id in the URL (/dashboard/payments/12) only know the path at request time */}
+        {/* pages with an order number in the URL (/dashboard/payments/CSA-2611-0001) only know the path at request time */}
         <Suspense fallback="Dashboard">
           <PageName />
         </Suspense>

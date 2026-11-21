@@ -56,7 +56,8 @@ export const routes = {
   dashboard: "/dashboard",
   myCourses: "/dashboard/courses",
   payments: "/dashboard/payments",
-  order: (order: { id: number }) => `/dashboard/payments/${order.id}`,
+  /** An order's page, by its number (never the database id): /dashboard/payments/CSA-2611-0001 */
+  order: (order: { order_no: string }) => `/dashboard/payments/${encodeURIComponent(order.order_no)}`,
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",

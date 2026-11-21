@@ -43,7 +43,7 @@ export function DashboardSidebar({ open, onClose }: Props) {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {/* pages with an id in the URL (/dashboard/payments/12) only know the path at request time:
+          {/* pages with an order number in the URL (/dashboard/payments/CSA-2611-0001) only know the path at request time:
               the links show at once, the highlight of the current one follows */}
           <Suspense fallback={<NavLinks activeHref={null} onClose={onClose} />}>
             <ActiveNavLinks onClose={onClose} />

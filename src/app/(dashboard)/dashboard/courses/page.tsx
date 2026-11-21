@@ -101,11 +101,11 @@ function CourseCard({ enrollment: e }: { enrollment: Enrollment }) {
         )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-          {next && e.order_id ? (
+          {next && e.order_no ? (
             next.status === "pending" ? (
               <span className="text-xs font-medium text-blue-700">{next.title} is being verified</span>
             ) : (
-              <LinkButton href={routes.order({ id: e.order_id })} size="sm">
+              <LinkButton href={routes.order({ order_no: e.order_no })} size="sm">
                 Pay {next.title.toLowerCase()} · {formatTaka(Number(next.amount))}
               </LinkButton>
             )

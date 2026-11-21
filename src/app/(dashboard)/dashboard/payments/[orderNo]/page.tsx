@@ -13,13 +13,13 @@ import { studentGet } from "@/lib/student/server";
 import type { Order, Payment } from "@/types/student";
 
 /**
- * /dashboard/payments/{orderId} : one order. What each course costs, which dues are paid,
+ * /dashboard/payments/{orderNo} (e.g. CSA-2611-0001) : one order, by its number. What each course costs, which dues are paid,
  * the payment form (send money to one of our accounts, then submit the TrxID),
  * and the payments sent so far with their verification status.
  */
 export const metadata = { title: "Order" };
 
-export default function OrderPage({ params }: PageProps<"/dashboard/payments/[id]">) {
+export default function OrderPage({ params }: PageProps<"/dashboard/payments/[orderNo]">) {
   return (
     <div className="space-y-6">
       <Link href={routes.payments} className="text-sm text-muted hover:text-brand">
@@ -32,11 +32,15 @@ export default function OrderPage({ params }: PageProps<"/dashboard/payments/[id
   );
 }
 
-async function OrderDetails({ params }: { params: PageProps<"/dashboard/payments/[id]">["params"] }) {
-  const { id } = await params;
-  if (!/^\d+$/.test(id)) notFound();
+async function OrderDetails({ params }: { params: PageProps<"/dashboard/payments/[orderNo]">["params"] }) {
+  const { orderNo } = await params; // letters, digits and dashes only, so nothing to decode
+  if (!/^[A-Za-z0-9-]{1,30}$/.test(orderNo)) notFound();
 
-  const [orderRes, paymentsRes, accounts] = await Promise.all([studentGet(`/orders/${id}`), studentGet("/payments"), getPaymentAccounts()]);
+  const [orderRes, paymentsRes, accounts] = await Promise.all([
+    studentGet(`/orders/${encodeURIComponent(orderNo)}`),
+    studentGet("/payments"),
+    getPaymentAccounts(),
+  ]);
   if (orderRes.status === 404) notFound();
   if (orderRes.status !== 200) return <LoadError />;
 

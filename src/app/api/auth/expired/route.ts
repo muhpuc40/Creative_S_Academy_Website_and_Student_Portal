@@ -1,7 +1,7 @@
 import { endSession } from "@/lib/auth/cookies";
 
 /**
- * GET /api/auth/expired[?next=/dashboard/payments/12]
+ * GET /api/auth/expired[?next=/dashboard/payments/CSA-2611-0001]
  * The dashboard (or checkout) sends the visitor here when Laravel no longer accepts the token
  * (expired or signed out from another device). Pages can't clear cookies, so this route does it.
  * A same-site ?next= is kept, so after logging in again they come back to where they were.
