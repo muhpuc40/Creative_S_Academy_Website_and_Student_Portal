@@ -77,7 +77,6 @@ export type PaymentAccount = {
 
 export type Enrollment = {
   id: number;
-  status: string;
   enrolled_at: string | null;
   course: { id: number; title: string | null; slug: string | null; thumbnail: string | null };
   batch: { id: number; name: string | null; start_date: string | null };

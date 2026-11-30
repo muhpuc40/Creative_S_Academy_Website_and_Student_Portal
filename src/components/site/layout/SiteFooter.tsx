@@ -15,11 +15,18 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <Logo />
-          <p className="text-sm leading-relaxed text-muted">{siteConfig.description}</p>
+          <p className="text-sm leading-relaxed text-muted">
+            {siteConfig.description}
+          </p>
           {socialLinks.length > 0 && (
             <div className="flex flex-wrap gap-3 text-sm">
               {socialLinks.map(([name, href]) => (
-                <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="capitalize text-muted hover:text-brand">
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="capitalize text-muted hover:text-brand">
                   {name}
                 </a>
               ))}
@@ -30,13 +37,17 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
         <FooterColumn title="Explore">
           <FooterLink href={routes.home}>Home</FooterLink>
           <FooterLink href={routes.courses}>All courses</FooterLink>
-          <FooterLink href={siteConfig.certificateSite}>Verify a certificate</FooterLink>
+          <FooterLink href={siteConfig.certificateSite}>
+            Verify a certificate
+          </FooterLink>
           <FooterLink href={routes.login}>Student login</FooterLink>
           <FooterLink href={routes.register}>Create an account</FooterLink>
         </FooterColumn>
 
         <FooterColumn title="Categories">
-          {categories.length === 0 && <li className="text-sm text-muted">Coming soon</li>}
+          {categories.length === 0 && (
+            <li className="text-sm text-muted">Coming soon</li>
+          )}
           {categories.slice(0, 6).map((c) => (
             <FooterLink key={c.id} href={routes.category(c.slug)}>
               {c.name}
@@ -53,11 +64,19 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
               </a>
             </li>
           )}
-          {contact.phone && (
+          {contact.call && (
             <li className="flex items-center gap-2 text-sm text-muted">
               <PhoneIcon className="size-4 shrink-0 text-brand" />
-              <a href={`tel:${contact.phone}`} className="hover:text-brand">
-                {contact.phone}
+              <a href={`tel:${contact.call}`} className="hover:text-brand">
+                {contact.call}
+              </a>
+            </li>
+          )}
+          {contact.telephone && (
+            <li className="flex items-center gap-2 text-sm text-muted">
+              <PhoneIcon className="size-4 shrink-0 text-brand" />
+              <a href={`tel:${contact.telephone}`} className="hover:text-brand">
+                {contact.telephone}
               </a>
             </li>
           )}
@@ -89,19 +108,35 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-ink">{title}</h3>
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-ink">
+        {title}
+      </h3>
       <ul className="mt-4 space-y-3">{children}</ul>
     </div>
   );
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
     <li>
-      <SmartLink href={href} className="text-sm text-muted transition hover:text-brand">
+      <SmartLink
+        href={href}
+        className="text-sm text-muted transition hover:text-brand">
         {children}
       </SmartLink>
     </li>

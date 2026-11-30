@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { BellIcon, MenuIcon } from "@/components/ui/Icons";
+import { BellIcon, GlobeIcon, MenuIcon } from "@/components/ui/Icons";
 import { activeNavItem } from "@/config/dashboard";
 
-/** Top bar of the student dashboard: page title, notifications and the student's avatar. */
+/** Round icon button of the topbar (the website link and notifications share the look). */
+const iconButton =
+  "grid size-10 place-items-center rounded-full text-muted transition hover:bg-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+/** Top bar of the student dashboard: page title, website link, notifications and the student's avatar. */
 export function DashboardTopbar({ onMenu, account }: { onMenu: () => void; account: React.ReactNode }) {
   return (
     <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white px-4 sm:px-6 lg:left-64">
@@ -21,13 +25,14 @@ export function DashboardTopbar({ onMenu, account }: { onMenu: () => void; accou
         </Suspense>
       </h1>
 
-      <div className="ml-auto flex items-center gap-2">
-        <Link href="/" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-soft hover:text-brand sm:block">
-          Visit website
+      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <Link href="/" title="Visit website" aria-label="Visit website" className={iconButton}>
+          <GlobeIcon className="size-5" />
         </Link>
-        <button type="button" aria-label="Notifications" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-soft">
-          <BellIcon />
+        <button type="button" title="Notifications" aria-label="Notifications" className={iconButton}>
+          <BellIcon className="size-5" />
         </button>
+        <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden />
         {account}
       </div>
     </header>

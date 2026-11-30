@@ -1,24 +1,12 @@
-import {
-  AwardIcon,
-  BookIcon,
-  ChartIcon,
-  ClipboardIcon,
-  HomeIcon,
-  SettingsIcon,
-  VideoIcon,
-  WalletIcon,
-} from "@/components/ui/Icons";
+import { BookIcon, HomeIcon, WalletIcon } from "@/components/ui/Icons";
 
-// Student dashboard sidebar. Built: Dashboard, My courses, Payments; the others are planned pages.
+// Student dashboard sidebar: only pages that exist (a link to a missing page would show "not found").
+// Add each planned page here when it is built: live classes, assignments, exams & results,
+// certificates, settings (the icons are already in components/ui/Icons).
 export const dashboardNav = [
   { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
   { label: "My courses", href: "/dashboard/courses", icon: BookIcon },
-  { label: "Live classes", href: "/dashboard/live-classes", icon: VideoIcon },
-  { label: "Assignments", href: "/dashboard/assignments", icon: ClipboardIcon },
-  { label: "Exams & results", href: "/dashboard/results", icon: ChartIcon },
-  { label: "Certificates", href: "/dashboard/certificates", icon: AwardIcon },
   { label: "Payments", href: "/dashboard/payments", icon: WalletIcon },
-  { label: "Settings", href: "/dashboard/settings", icon: SettingsIcon },
 ] as const;
 
 type DashboardNavItem = (typeof dashboardNav)[number];

@@ -5,17 +5,27 @@ export const siteConfig = {
   name: "Creative S Academy",
   shortName: "CS Academy",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://creativesacademy.com").replace(/\/+$/, ""),
-  tagline: "Learn skills that shape your career",
+  tagline: "Learn. Create. Develop. Innovate.",
   description:
-    "Creative S Academy offers online courses with live classes, recorded lessons, real projects and certificates. Learn design, development, marketing and more.",
+    "Develop skills and shape future-ready professionals through innovation and hands-on learning.",
   keywords: [
-    "online courses",
-    "online learning Bangladesh",
-    "live classes",
-    "web development course",
-    "graphic design course",
-    "digital marketing course",
     "Creative S Academy",
+    "CS Academy",
+    "Fashion Graphic Design",
+    "CLO3D Training",
+    "Gerber AccuMark CAD/CAM",
+    "Optitex PDS Training",
+    "Lectra Modaris Training",
+    "Wilcom E4 Embroidery",
+    "Tech Pack Development",
+    "Garment Merchandising",
+    "Apparel Product Development",
+    "Pattern Drafting & Grading",
+    "Textile & Print Design",
+    "Sustainable Fashion",
+    "Spoken English",
+    "IELTS Preparation",
+    "Public Speaking"
   ],
   locale: "en_US",
   themeColor: "#8437e7",
@@ -23,17 +33,21 @@ export const siteConfig = {
   // TODO: replace with your real contact details.
   contact: {
     email: "support@creativesacademy.com",
-    phone: "",
-    address: "Dhaka, Bangladesh",
+    call: "+8801796336330",
+    telephone: "09649336330",
+    address: "Chattogram, Bangladesh",
   },
 
   // TODO: add your real page links. Empty links are hidden.
   // They are also used in the search-engine data (JSON-LD "sameAs").
   social: {
-    facebook: "",
-    youtube: "",
-    linkedin: "",
-    instagram: "",
+    facebook: "https://www.facebook.com/creativesacademybd",
+    youtube: "https://www.youtube.com/channel/UC9GQ8fXcQKQXCLsh4AysJoA",
+    linkedin: "https://www.linkedin.com/company/creativesacademybd/",
+    instagram: "https://www.instagram.com/creaive_s_academy/",
+    whatsapp: "https://wa.me/8801796336330",
+    pinterest: "https://www.pinterest.com/creativesacademybd/",
+    community: "https://www.facebook.com/groups/247950569679890",
   },
 
   certificateSite: "https://certificate.creativesacademy.com",
@@ -58,6 +72,8 @@ export const routes = {
   payments: "/dashboard/payments",
   /** An order's page, by its number (never the database id): /dashboard/payments/CSA-2611-0001 */
   order: (order: { order_no: string }) => `/dashboard/payments/${encodeURIComponent(order.order_no)}`,
+  /** Live class Join button: records attendance, then opens the meeting (app/classes/[id]/join). */
+  classJoin: (classId: number) => `/classes/${classId}/join`,
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",

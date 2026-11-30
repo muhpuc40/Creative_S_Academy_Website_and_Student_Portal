@@ -33,7 +33,12 @@ src/
       combos/[slug]/        combo details page
     (dashboard)/            STUDENT DASHBOARD (sidebar + topbar), never indexed
       layout.tsx
-      dashboard/page.tsx    /dashboard (placeholder)
+      dashboard/page.tsx    /dashboard (welcome + enrolled course count)
+      dashboard/courses/    /dashboard/courses (My courses)
+      dashboard/payments/   /dashboard/payments (orders) and /dashboard/payments/{orderNo} (pay page)
+    api/                    route handlers: auth/* (login, sign-up, reset), student/* (checkout, payments),
+                            search (navbar live search, from the cached course list)
+    classes/[id]/join/      Join link of a live class (redirects to the meeting)
     opengraph-image.tsx     Website share image (1200x630)
     sitemap.ts robots.ts manifest.ts apple-icon.png favicon.ico
     not-found.tsx  globals.css
@@ -50,6 +55,8 @@ src/
       SiteUIProvider.tsx    opens/closes the login drawer
     dashboard/              only used by the student dashboard
       layout/               DashboardShell, DashboardSidebar, DashboardTopbar
+      common/               PageTitle, JoinNotice
+      payments/             PayForm
     shared/                 used by both: Logo, MetaPixel, JsonLd
     ui/                     small building blocks: Button, Container, Modal, Breadcrumbs, Icons ...
   hooks/
@@ -93,7 +100,8 @@ src/
 
 ## Search
 
-The navbar search calls `GET /api/v1/courses?q=...` (course title search, added to the Laravel API).
+The navbar search calls this site's `GET /api/search?q=...`, which searches course titles in the
+cached course list (the same one the menus use), so typing never reaches Laravel.
 Enter opens `/courses?q=...` (results page, not indexed). Recent searches are kept in localStorage.
 
 ## Course pages

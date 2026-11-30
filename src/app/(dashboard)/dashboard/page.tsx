@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AwardIcon, BookIcon, ClipboardIcon, VideoIcon } from "@/components/ui/Icons";
+import { JoinNotice } from "@/components/dashboard/common/JoinNotice";
 import { routes } from "@/config/site";
 import { getCurrentStudent } from "@/lib/auth/session";
 import { studentGet } from "@/lib/student/server";
@@ -12,11 +13,16 @@ const CARDS = [
   { label: "Certificates", icon: AwardIcon },
 ];
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <div className="space-y-6">
       <Suspense fallback={<Greeting name={null} />}>
         <StudentGreeting />
+      </Suspense>
+
+      {/* a Join link that couldn't open the class comes back here with ?join=reason */}
+      <Suspense fallback={null}>
+        <JoinNotice searchParams={searchParams} />
       </Suspense>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

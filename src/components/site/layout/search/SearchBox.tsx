@@ -7,10 +7,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CoursePrice } from "@/components/site/course/CoursePrice";
 import { ArrowUpRightIcon, ClockIcon, SearchIcon, TrashIcon, TrendingIcon } from "@/components/ui/Icons";
 import { routes } from "@/config/site";
-import { apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/format";
 import { clearList, pushToList, readList, STORAGE_KEYS } from "@/lib/storage";
-import type { Category, CourseCard, Paginated } from "@/types/api";
+import type { Category, CourseCard } from "@/types/api";
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
@@ -24,7 +23,8 @@ type Props = {
 };
 
 /**
- * Course search (searches titles through GET /api/v1/courses?q=).
+ * Course search by title. Live results come from this site's /api/search (the cached course
+ * list), so typing never reaches Laravel.
  * Empty input shows recent searches + categories. Typing shows live results.
  * Enter opens the full results page.
  */
@@ -51,12 +51,9 @@ export function SearchBox({ categories, autoFocus = false, onDone, className }: 
     if (!searching) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      const res = await apiGet<Paginated<CourseCard>>("/courses", {
-        query: { q: term, per_page: 6 },
-        signal: controller.signal,
-      });
+      const res = await searchTitles(term, controller.signal);
       if (controller.signal.aborted) return;
-      setResults({ q: term, courses: res?.data ?? [], total: res?.meta?.total ?? 0 });
+      setResults({ q: term, courses: res?.data ?? [], total: res?.total ?? 0 });
       setActive(-1);
     }, DEBOUNCE_MS);
     return () => {
@@ -295,4 +292,14 @@ function EmptyState(props: {
       {recent.length === 0 && categories.length === 0 && <p className="px-5 py-6 text-center text-sm text-muted">Type at least 2 letters to search.</p>}
     </div>
   );
+}
+
+/** This site's /api/search. Never throws: null when offline or cancelled. */
+async function searchTitles(q: string, signal: AbortSignal): Promise<{ data: CourseCard[]; total: number } | null> {
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
 }

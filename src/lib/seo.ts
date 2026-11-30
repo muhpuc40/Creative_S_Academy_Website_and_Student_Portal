@@ -75,7 +75,7 @@ export function organizationJsonLd() {
     logo: absoluteUrl("/logo.png"),
     description: siteConfig.description,
     ...(siteConfig.contact.email ? { email: siteConfig.contact.email } : {}),
-    ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),
+    ...(siteConfig.contact.call ? { telephone: siteConfig.contact.call } : {}),
     ...(sameAs().length > 0 ? { sameAs: sameAs() } : {}),
   };
 }
