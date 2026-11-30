@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AwardIcon, BookIcon, ClipboardIcon, VideoIcon } from "@/components/ui/Icons";
 import { JoinNotice } from "@/components/dashboard/common/JoinNotice";
+import { PushPrompt } from "@/components/dashboard/notifications/PushPrompt";
 import { routes } from "@/config/site";
 import { getCurrentStudent } from "@/lib/auth/session";
 import { studentGet } from "@/lib/student/server";
@@ -24,6 +25,9 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
       <Suspense fallback={null}>
         <JoinNotice searchParams={searchParams} />
       </Suspense>
+
+      {/* asks once per browser to turn on browser notifications */}
+      <PushPrompt />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link href={routes.myCourses} className="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40">

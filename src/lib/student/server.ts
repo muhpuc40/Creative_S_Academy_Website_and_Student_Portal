@@ -24,11 +24,12 @@ export async function studentGet(path: string): Promise<LaravelResponse> {
  * For the /api/student/* route handlers: sends the student's request on to Laravel with their token
  * and passes Laravel's answer (data, or message + field errors) straight back to the browser.
  * A missing or rejected token answers 401 { expired: true }, so the page can send them to log in.
+ * POST with a body by default; pass { method: "GET" } to read.
  */
 export async function forwardToLaravel(
   request: Request,
   path: string,
-  payload: { body: Record<string, unknown> },
+  payload: { body?: Record<string, unknown>; method?: "GET" | "POST" } = {},
 ): Promise<Response> {
   const blocked = fromOtherSite(request);
   if (blocked) return blocked;

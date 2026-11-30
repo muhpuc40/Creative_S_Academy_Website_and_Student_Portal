@@ -44,3 +44,18 @@ export function initials(name: string | null): string {
     .join("");
   return letters || "?";
 }
+
+/** ISO time -> "Just now", "5 min ago", "3 h ago", "Yesterday", "4 days ago", then "18 Nov 2026". */
+export function timeAgo(value: string, now: number = Date.now()): string {
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return "";
+  const minutes = Math.floor((now - time) / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  return formatDate(new Date(time + 6 * 3600 * 1000).toISOString()) ?? "";   // Bangladesh date
+}

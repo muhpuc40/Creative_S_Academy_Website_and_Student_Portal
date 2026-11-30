@@ -112,3 +112,22 @@ export type Quote = {
   voucher_discount: number;
   total: number;
 };
+
+/** One message on the notification bell (GET /api/v1/student/notifications). */
+export type StudentNotification = {
+  id: string;
+  /** payment_verified | payment_rejected | courses_opened | access_extended | access_ending |
+   *  exam_result | assignment_graded | class_added | class_changed | class_cancelled */
+  kind: string;
+  title: string;
+  body: string;
+  /** a path on this website, e.g. /dashboard/payments/CSA-2611-0001 */
+  url: string;
+  read: boolean;
+  created_at: string;
+};
+
+export type NotificationPage = { data: StudentNotification[]; unread: number; next_page: number | null };
+
+/** Comes with GET me: the bell's badge, and browser notifications for this login. */
+export type NotificationSummary = { unread: number; push_available: boolean; push_enabled: boolean };

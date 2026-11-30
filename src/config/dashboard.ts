@@ -11,9 +11,22 @@ export const dashboardNav = [
 
 type DashboardNavItem = (typeof dashboardNav)[number];
 
-/** The nav item for the current path (longest match wins, so /dashboard/courses/5 -> "My courses"). */
+/**
+ * The nav item for the current path (longest match wins, so /dashboard/courses/5 -> "My courses").
+ * "Dashboard" itself only matches /dashboard, so pages without a sidebar link highlight nothing.
+ */
 export function activeNavItem(pathname: string): DashboardNavItem | undefined {
   return [...dashboardNav]
     .sort((a, b) => b.href.length - a.href.length)
-    .find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+    .find((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)));
+}
+
+/** Pages reached from the topbar, not the sidebar. */
+const otherPages: Record<string, string> = {
+  "/dashboard/notifications": "Notifications",
+};
+
+/** The topbar title for the current path. */
+export function dashboardPageTitle(pathname: string): string {
+  return activeNavItem(pathname)?.label ?? otherPages[pathname] ?? "Dashboard";
 }
