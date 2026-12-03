@@ -74,6 +74,14 @@ export const routes = {
   order: (order: { order_no: string }) => `/dashboard/payments/${encodeURIComponent(order.order_no)}`,
   /** Live class Join button: records attendance, then opens the meeting (app/classes/[id]/join). */
   classJoin: (classId: number) => `/classes/${classId}/join`,
+  /** An enrolled course's own pages, by the course slug: the overview, then its tabs. */
+  learn: (slug: string) => `/dashboard/courses/${slug}`,
+  learnTab: (slug: string, tab: "content" | "schedule" | "results" | "attendance" | "resources") => `/dashboard/courses/${slug}/${tab}`,
+  /** The classroom: one module of the course, with one of its items open. */
+  learnItem: (slug: string, moduleId: number, itemId?: number) =>
+    `/dashboard/courses/${slug}/modules/${moduleId}${itemId ? `?item=${itemId}` : ""}`,
+  /** Opens a course resource in a new tab (counts it as done; app/resources/[itemId]/open). */
+  resourceOpen: (itemId: number) => `/resources/${itemId}/open`,
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",

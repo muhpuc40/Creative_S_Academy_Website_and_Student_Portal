@@ -40,6 +40,40 @@ export async function studentApi(path: string, { method = "POST", body, token, f
 }
 
 /**
+ * Streams a student's multipart upload (assignment / exam answer) on to Laravel as it arrives:
+ * the file is never held in this server's memory. The browser's Content-Length is passed on, so
+ * PHP gets a normal (not chunked) upload. Never throws: an unreachable API comes back as 503.
+ */
+export async function studentUpload(path: string, request: Request, token: string): Promise<LaravelResponse> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: `Bearer ${token}`,
+    "Content-Type": request.headers.get("content-type") ?? "",
+  };
+  const length = request.headers.get("content-length");
+  if (length) headers["Content-Length"] = length;
+  const userAgent = request.headers.get("user-agent");
+  if (userAgent) headers["User-Agent"] = userAgent;
+  const ip = visitorIp(request);
+  if (ip) headers["X-Forwarded-For"] = ip;
+
+  try {
+    const res = await fetch(`${API_URL}/api/v1/student${path}`, {
+      method: "POST",
+      headers,
+      body: request.body,
+      duplex: "half", // Node streams the body; browsers' RequestInit type doesn't list it
+      cache: "no-store",
+      signal: AbortSignal.timeout(15 * 60 * 1000), // slow connections: 100 MB can take a while
+    } as RequestInit);
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { status: res.status, data };
+  } catch {
+    return { status: 503, data: { message: "The upload didn't reach the server. Please try again." } };
+  }
+}
+
+/**
  * The visitor's IP, passed to Laravel (it trusts this website's server) for login history,
  * device records and rate limits.
  * The LAST X-Forwarded-For entry is used: it is the one added by the server right in front of this

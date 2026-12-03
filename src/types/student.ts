@@ -1,5 +1,6 @@
 // The signed-in student's own data (Laravel /api/v1/student/...). Money comes as strings ("6000.00")
 // from Laravel's decimal columns, so always read it through Number().
+import type { Renewal } from "@/types/learn";
 
 export type Money = string | number;
 
@@ -78,6 +79,14 @@ export type PaymentAccount = {
 export type Enrollment = {
   id: number;
   enrolled_at: string | null;
+  /** learning progress, 0-100 */
+  progress_percent: number;
+  completed_at: string | null;
+  /** videos, recordings and resources lock after this (null = never) */
+  access_expires_at: string | null;
+  /** false = the access period has ended */
+  has_access: boolean;
+  renewal: Renewal;
   course: { id: number; title: string | null; slug: string | null; thumbnail: string | null };
   batch: { id: number; name: string | null; start_date: string | null };
   order_id: number | null;
