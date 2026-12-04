@@ -8,7 +8,7 @@ import { notificationStore, type PushState } from "./store";
 const WORKER = "/sw.js";
 
 /** Can this browser get notifications at all? */
-export function pushSupport(): "supported" | "ios-install" | "unsupported" {
+function pushSupport(): "supported" | "ios-install" | "unsupported" {
   if (typeof window === "undefined") return "unsupported";
   if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "supported";
 

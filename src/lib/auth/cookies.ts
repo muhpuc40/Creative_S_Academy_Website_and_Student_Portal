@@ -12,8 +12,8 @@ import { cookies } from "next/headers";
  *              navbar show "Dashboard" instead of "Login".
  */
 export const TOKEN_COOKIE = "csa_token";
-export const DEVICE_COOKIE = "csa_device";
-export const HINT_COOKIE = "csa_auth";
+const DEVICE_COOKIE = "csa_device";
+const HINT_COOKIE = "csa_auth";
 
 const DAY = 60 * 60 * 24;
 const TOKEN_MAX_AGE = 30 * DAY; // same as Laravel sanctum.expiration (43200 minutes)
@@ -42,7 +42,7 @@ export async function startSession(token: string): Promise<void> {
  * Password reset: after the code is verified Laravel gives a one-time reset token (valid ~10 min).
  * It is kept in a short-lived httpOnly cookie for the "set new password" step, never in JavaScript.
  */
-export const RESET_COOKIE = "csa_reset";
+const RESET_COOKIE = "csa_reset";
 
 export async function keepResetToken(token: string, seconds: number): Promise<void> {
   (await cookies()).set(RESET_COOKIE, token, { ...base, httpOnly: true, maxAge: Math.max(60, seconds) });

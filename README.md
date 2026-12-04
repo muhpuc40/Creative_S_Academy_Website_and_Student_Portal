@@ -1,7 +1,7 @@
 # Creative S Academy — Website (creativesacademy.com)
 
 Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS v4.
-This app is the public website, and later the full student panel.
+This app is the public website and the student panel (dashboard).
 
 ## Run it
 
@@ -27,50 +27,54 @@ src/
     (site)/                 PUBLIC WEBSITE (navbar + footer)
       layout.tsx            SiteNavbar, SiteFooter, WhatsApp button, Login drawer
       page.tsx              Landing page
-      courses/page.tsx      /courses, ?category=..., ?q=... (see "Course pages")
-      courses/[slug]/       course details page + its share image (opengraph-image.tsx)
-      combos/page.tsx       /combos (see "Combo pages")
-      combos/[slug]/        combo details page
+      courses/              /courses (?category, ?q) and /courses/{slug} (+ its share image)
+      combos/               /combos and /combos/{slug}
+      checkout/             /checkout?course= or ?combo= (batch, plan, voucher, place order)
+      login/ register/ forgot-password/
     (dashboard)/            STUDENT DASHBOARD (sidebar + topbar), never indexed
-      layout.tsx
-      dashboard/page.tsx    /dashboard (welcome + enrolled course count)
-      dashboard/courses/    /dashboard/courses (My courses)
-      dashboard/payments/   /dashboard/payments (orders) and /dashboard/payments/{orderNo} (pay page)
-    api/                    route handlers: auth/* (login, sign-up, reset), student/* (checkout, payments),
+      dashboard/page.tsx    /dashboard home
+      dashboard/courses/    My courses; [slug]/(tabs)/ = one course (Overview, Content, Schedule,
+                            Results, Attendance, Resources); [slug]/modules/[moduleId] = classroom
+      dashboard/payments/   orders and /dashboard/payments/{orderNo} (pay page)
+      dashboard/notifications/
+    api/                    route handlers (browser -> Next -> Laravel with the httpOnly token):
+                            auth/* (login, sign-up, reset, expired), student/* (checkout, payments,
+                            items, classes, assignments, exams, uploads, notifications, push),
                             search (navbar live search, from the cached course list)
     classes/[id]/join/      Join link of a live class (redirects to the meeting)
-    opengraph-image.tsx     Website share image (1200x630)
-    sitemap.ts robots.ts manifest.ts apple-icon.png favicon.ico
-    not-found.tsx  globals.css
+    resources/[itemId]/open Opens a course resource (Laravel marks it done, then the signed file)
+    opengraph-image.tsx sitemap.ts robots.ts manifest.ts not-found.tsx globals.css
   components/
     site/                   only used by the public website
-      layout/               SiteNavbar, AllCoursesMenu (All courses / Combos menus + phone sidebar), CategoryBar, SiteFooter, search/SearchBox
+      layout/               SiteNavbar, AllCoursesMenu, CategoryBar, SiteFooter, search/SearchBox
       landing/              hero/, courses/, static/
-      courses/              /courses page parts: CourseGrid, NoCourses
-      combos/               combo pages: ComboCard, ComboHero, ComboEnrollCard, ComboCourses, PriceBreakdown
-      course/               CourseCard, CoursePrice, StickyEnrollBar
-        details/            course details page sections (hero, enroll card, curriculum ...)
+      courses/ combos/ course/ (course/details = course page sections)
+      auth/                 login / sign-up / reset forms and steps
+      checkout/ cart/       CheckoutForm, EnrollLink
       popups/               PopupManager, ModalPopup, CornerPopup
-      common/               PageHeader (top band of /courses and /combos), WhatsAppButton, LoginDrawer
+      common/               PageHeader, DarkHero (course/combo hero pieces), WhatsAppButton, LoginDrawer
       SiteUIProvider.tsx    opens/closes the login drawer
     dashboard/              only used by the student dashboard
-      layout/               DashboardShell, DashboardSidebar, DashboardTopbar
-      common/               PageTitle, JoinNotice
+      layout/               DashboardShell, DashboardSidebar, DashboardTopbar, AccountBadge, LogoutButton
+      learn/                course header + tabs, outline; classroom/ (VideoPlayer, UploadBox, item panels)
+      notifications/        bell, feed, browser-notification prompt and settings
       payments/             PayForm
+      common/               PageTitle, JoinNotice
     shared/                 used by both: Logo, MetaPixel, JsonLd
     ui/                     small building blocks: Button, Container, Modal, Breadcrumbs, Icons ...
-  hooks/
-    useOverlay.ts           Esc-to-close + page scroll lock for modals, drawers and menus
-  config/
-    site.ts                 site name, SEO texts, contact, route helpers
-    dashboard.ts            dashboard sidebar items
+  hooks/                    useOverlay, useCarousel, useCountdown, useSignedIn
+  config/                   site.ts (name, SEO texts, contact, routes), dashboard.ts (sidebar items)
   lib/
-    api/                    client.ts, home.ts, courses.ts
-    seo.ts                  pageMetadata(), JSON-LD helpers
-    course.ts               course page numbers: totals, duration, countdown target
-    pixel.ts storage.ts format.ts
-  types/api.ts
+    api/                    public Laravel API (cached): home, courses, combos, popups, payments
+    auth/                   token cookie, calls to Laravel, session (GET me)
+    student/ learn/         dashboard data (server) + browser calls (client) + labels;
+                            learn/client.ts also has the chunked upload (uploadInPieces)
+    notifications/          bell store, browser push
+    cart/                   what "Enroll now" carries to checkout
+    seo.ts course.ts offer.ts format.ts pixel.ts storage.ts hero.ts popups.ts
+  types/                    api.ts (public), auth.ts, student.ts, learn.ts
   fonts/                    self-hosted Inter + Poppins
+public/sw.js                service worker: browser notifications only (no caching)
 ```
 
 ## Page scrolling
@@ -252,5 +256,7 @@ Image fields are full URLs (like `thumbnail` in the course API).
 
 ## Not built yet
 
-- Auth: the Login drawer is UI only.
-- Student panel, checkout and payment pages.
+- Affiliate ref links: `?ref=CODE` isn't handled yet (the `csa_visitor` cookie that sign-up sends is never set).
+- Dashboard home cards (upcoming classes, pending assignments, certificates).
+- Student settings: profile, password change, devices, light/dark theme.
+- Certificates.

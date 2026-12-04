@@ -1,4 +1,5 @@
 import { EnrollLink } from "@/components/site/cart/EnrollLink";
+import { HeroBackdrop, HeroFacts, type HeroFact } from "@/components/site/common/DarkHero";
 import { LinkButton } from "@/components/ui/Button";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
@@ -20,16 +21,11 @@ export function ComboHero({ combo, crumbs }: { combo: ComboDetail; crumbs: Crumb
     { icon: WalletIcon, label: "Total value", value: formatTaka(combo.price.courses_total) },
     combo.price.you_save > 0 && { icon: AwardIcon, label: "You save", value: formatTaka(combo.price.you_save) },
     ends && { icon: CalendarIcon, label: "Offer ends", value: ends },
-  ].filter((f): f is { icon: typeof BookIcon; label: string; value: string } => Boolean(f));
+  ].filter((f): f is HeroFact => Boolean(f));
 
   return (
     <section className="relative overflow-hidden bg-ink text-white">
-      {/* brand glows + a faint grid */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 -top-40 size-[30rem] rounded-full bg-brand/30 blur-3xl" />
-        <div className="absolute -bottom-48 right-1/4 size-[26rem] rounded-full bg-brand-purple/30 blur-3xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:48px_48px]" />
-      </div>
+      <HeroBackdrop />
 
       <Container className="relative grid gap-10 pb-12 pt-[calc(var(--nav-h)+2.5rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,1fr)_24rem] lg:pb-16">
         <div>
@@ -45,16 +41,7 @@ export function ComboHero({ combo, crumbs }: { combo: ComboDetail; crumbs: Crumb
 
           {combo.description && <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-relaxed text-white/75 sm:text-lg">{combo.description}</p>}
 
-          <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-            {facts.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="rounded-xl bg-white/[0.06] p-3 ring-1 ring-white/10 backdrop-blur">
-                <dt className="flex items-center gap-1.5 text-xs text-white/60">
-                  <Icon className="size-3.5" /> {label}
-                </dt>
-                <dd className="mt-1 font-heading text-base font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <HeroFacts facts={facts} />
 
           <div className="mt-8 flex flex-wrap gap-3">
             <EnrollLink item={{ kind: "combo", slug: combo.slug }} size="lg" className="uppercase tracking-wide" />

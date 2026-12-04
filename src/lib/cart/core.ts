@@ -56,7 +56,7 @@ export function parseCart(raw: string | undefined | null): Cart {
 }
 
 /** Cart -> cookie value (short keys: the cookie stays small). */
-export function serializeCart(cart: Cart): string {
+function serializeCart(cart: Cart): string {
   const c = cart.courses.map(({ slug, batch, plan }) => ({ s: slug, ...(batch ? { b: batch } : {}), ...(plan ? { p: plan } : {}) }));
   return encodeURIComponent(JSON.stringify(cart.combo ? { c, k: cart.combo } : { c }));
 }

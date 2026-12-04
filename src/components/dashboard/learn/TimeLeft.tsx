@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /** 93_784_000 ms -> "1d 2h", 7_500_000 -> "2h 5m", 754_000 -> "12:34" */
-export function formatLeft(ms: number): string {
+function formatLeft(ms: number): string {
   const seconds = Math.ceil(ms / 1000);
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);

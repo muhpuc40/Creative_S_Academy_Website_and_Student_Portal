@@ -7,7 +7,7 @@ import { studentApi } from "./laravel";
 import type { Student } from "@/types/auth";
 import type { NotificationSummary } from "@/types/student";
 
-export type Me = { student: Student; notifications: NotificationSummary };
+type Me = { student: Student; notifications: NotificationSummary };
 
 /**
  * The signed-in student (GET /api/v1/student/me). Read once per request (React cache), so the

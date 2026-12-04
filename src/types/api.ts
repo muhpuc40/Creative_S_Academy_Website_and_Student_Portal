@@ -114,11 +114,6 @@ export type CourseDetail = {
   reviews: { name: string | null; rating: number; comment: string | null; date: string | null }[];
 };
 
-export type Paginated<T> = {
-  data: T[];
-  meta: { page: number; last_page: number; per_page: number; total: number };
-};
-
 // ---- Home page content (GET /api/v1/home) ----
 
 /** One slide of the hero (admin: Website > Hero content). */

@@ -27,7 +27,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** Only a path on this site; anything else opens the notifications page. */
-export function notificationHref(url: string): string {
+function notificationHref(url: string): string {
   return url.startsWith("/") && !url.startsWith("//") ? url : "/dashboard/notifications";
 }
 

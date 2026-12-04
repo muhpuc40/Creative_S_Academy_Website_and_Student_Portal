@@ -3,7 +3,7 @@
 // Browser side of the course pages: talks only to this site's /api/student/* route handlers.
 import type { PlayLink } from "@/types/learn";
 
-export type LearnResult<T> =
+type LearnResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; message: string; reason: string | null; body: Record<string, unknown> };
 
@@ -77,10 +77,6 @@ export function renewAccess(enrollmentId: number) {
 
 /** What a file is for: one assignment, or one exam. */
 export type UploadFor = { assignment_id: number } | { exam_id: number };
-
-export type UploadOutcome =
-  | { ok: true }
-  | { ok: false; message: string; aborted?: boolean };
 
 type UploadHooks = {
   /** 0..1 while the pieces go up */
