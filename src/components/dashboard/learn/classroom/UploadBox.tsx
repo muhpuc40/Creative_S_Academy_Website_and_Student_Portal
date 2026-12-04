@@ -5,44 +5,56 @@ import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FileIcon, UploadIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/format";
-import { uploadFile } from "@/lib/learn/client";
+import { handIn, uploadInPieces, type UploadFor } from "@/lib/learn/client";
 import { fileSize } from "@/lib/learn/labels";
 import type { UploadRules } from "@/types/learn";
 
 type Props = {
-  /** the upload handler under /api/student: "assignments/12/submission" or "exams/3/answer" */
-  path: string;
+  /** the assignment or exam the file is for */
+  target: UploadFor;
+  /** where it is handed in, under /api/student: "assignments/12/submission" or "exams/3/answer" */
+  submitPath: string;
   rules: UploadRules;
-  /** the button: "Submit answer", "Upload your work", "Replace your file" */
+  /** the button: "Submit answer", "Upload", "Upload new file" */
   label: string;
-  /** a line under the box (e.g. "You can submit only once") */
+  /** a line beside the button (e.g. "You can submit only once") */
   note?: string;
 };
 
-/** "PDF, DOCX up to 20 MB · ZIP up to 100 MB" */
+type Stage = "idle" | "uploading" | "joining" | "handing-in";
+
+/** 20 -> "20 MB", 2048 -> "2 GB" */
+function sizeText(mb: number): string {
+  return mb >= 1024 && mb % 1024 === 0 ? `${mb / 1024} GB` : `${mb} MB`;
+}
+
+/** "PDF, DOCX up to 20 MB · ZIP up to 500 MB" */
 function allowedText(formats: Record<string, number>): string {
   const bySize = new Map<number, string[]>();
   for (const [ext, mb] of Object.entries(formats)) bySize.set(mb, [...(bySize.get(mb) ?? []), ext.toUpperCase()]);
   return [...bySize.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([mb, exts]) => `${exts.join(", ")} up to ${mb} MB`)
+    .map(([mb, exts]) => `${exts.join(", ")} up to ${sizeText(mb)}`)
     .join(" · ");
 }
 
 /**
- * Hands in one file (an assignment or an exam answer), with a progress bar and Cancel.
- * Checks the type and size first (the formats and limits come from Laravel's System > File types,
- * capped at 100 MB), so a wrong file is refused before it uploads.
+ * Hands in one file (an assignment or an exam answer). The file goes up in pieces, so a big file
+ * is fine and a dropped connection doesn't start it over: choosing the same file again carries on.
+ * The type and size are checked first (System > File types, from the API), so a wrong file is
+ * refused before anything is sent.
  */
-export function UploadBox({ path, rules, label, note }: Props) {
+export function UploadBox({ target, submitPath, rules, label, note }: Props) {
   const router = useRouter();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const cancel = useRef<(() => void) | null>(null);
+  const stopper = useRef<AbortController | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [uploaded, setUploaded] = useState(false);
+  const [stage, setStage] = useState<Stage>("idle");
+  const [progress, setProgress] = useState(0);
+  const [stopped, setStopped] = useState(false); // an attempt stopped part-way: the button continues it
+  const [handedIn, setHandedIn] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const formats = rules.formats;
@@ -50,7 +62,7 @@ export function UploadBox({ path, rules, label, note }: Props) {
   const accept = extensions.map((ext) => `.${ext}`).join(",");
   // a long list (many file types allowed) folds away behind a link
   const longList = extensions.length > 8;
-  const busy = progress !== null;
+  const busy = stage !== "idle";
 
   function check(chosen: File): string | null {
     const ext = chosen.name.includes(".") ? (chosen.name.split(".").pop() ?? "").toLowerCase() : "";
@@ -59,38 +71,63 @@ export function UploadBox({ path, rules, label, note }: Props) {
       return longList ? "This type of file can't be uploaded. See the allowed file types above." : `This type of file can't be uploaded. Allowed: ${allowedText(formats)}.`;
     }
     if (chosen.size > limit * 1024 * 1024) {
-      return `This file is larger than ${limit} MB, the limit for ${ext.toUpperCase()} files. Please make it smaller (for example, zip it) and try again.`;
+      return `This file is larger than ${sizeText(limit)}, the limit for ${ext.toUpperCase()} files. Please make it smaller and try again.`;
     }
     if (chosen.size === 0) return "This file is empty.";
     return null;
   }
 
   function choose(chosen: File | null) {
-    setUploaded(false);
+    setHandedIn(false);
+    setStopped(false);
     setFile(chosen);
     setProblem(chosen ? check(chosen) : null);
   }
 
   async function upload() {
-    if (!file || problem || busy) return;
+    // a stopped attempt's message (cancelled, connection lost) doesn't block continuing it;
+    // a problem with the file itself (wrong type, too big) does
+    if (!file || busy || (problem && !stopped)) return;
+    const controller = new AbortController();
+    stopper.current = controller;
+    setProblem(null);
     setProgress(0);
-    const result = await uploadFile(path, file, setProgress, (stop) => (cancel.current = stop));
-    cancel.current = null;
-    setProgress(null);
 
-    if (result.ok) {
-      setUploaded(true);
-      setFile(null);
-      if (input.current) input.current.value = "";
-      router.refresh(); // shows the submission
+    const sent = await uploadInPieces(file, target, {
+      onProgress: setProgress,
+      onPhase: (phase) => setStage(phase),
+      signal: controller.signal,
+    });
+    stopper.current = null;
+
+    if (!sent.ok) {
+      setStage("idle");
+      setStopped(true);
+      setProblem(sent.aborted ? "Upload cancelled. Press Continue upload (or choose the same file again) to carry on where it stopped." : sent.message);
       return;
     }
-    if (!result.aborted) setProblem(result.message);
+
+    setStage("handing-in");
+    const result = await handIn(submitPath, sent.uploadId);
+    setStage("idle");
+    if (!result.ok) {
+      setStopped(false);
+      setProblem(result.message);
+      return;
+    }
+
+    setHandedIn(true);
+    setStopped(false);
+    setFile(null);
+    if (input.current) input.current.value = "";
+    router.refresh(); // shows the submission
   }
 
-  if (Object.keys(formats).length === 0) {
+  if (extensions.length === 0) {
     return <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">File uploads aren&apos;t set up yet. Please contact us to hand this in.</p>;
   }
+
+  const percent = Math.round(progress * 100);
 
   return (
     <div className="space-y-3">
@@ -138,7 +175,7 @@ export function UploadBox({ path, rules, label, note }: Props) {
         {longList ? (
           <details className="mx-auto mt-2 max-w-xl text-xs text-muted">
             <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-              Files up to {Math.max(...Object.values(formats))} MB · <span className="underline">see the allowed file types</span>
+              Files up to {sizeText(rules.max_mb)} · <span className="underline">see the allowed file types</span>
             </summary>
             <p className="mt-2 leading-relaxed">{allowedText(formats)}</p>
           </details>
@@ -148,13 +185,16 @@ export function UploadBox({ path, rules, label, note }: Props) {
       </div>
 
       {busy && (
-        <div className="space-y-1.5">
+        <div className="space-y-1.5" role="status">
           <div className="flex justify-between text-xs text-muted">
-            <span>Uploading...</span>
-            <span>{Math.round((progress ?? 0) * 100)}%</span>
+            <span>{stage === "uploading" ? "Uploading..." : stage === "joining" ? "Finishing the file..." : "Handing in..."}</span>
+            {stage === "uploading" && <span>{percent}%</span>}
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-soft">
-            <div className="bg-brand-gradient h-full rounded-full transition-[width]" style={{ width: `${(progress ?? 0) * 100}%` }} />
+            <div
+              className={cn("bg-brand-gradient h-full rounded-full transition-[width]", stage !== "uploading" && "animate-pulse")}
+              style={{ width: `${stage === "uploading" ? percent : 100}%` }}
+            />
           </div>
         </div>
       )}
@@ -164,20 +204,20 @@ export function UploadBox({ path, rules, label, note }: Props) {
           {problem}
         </p>
       )}
-      {uploaded && (
+      {handedIn && (
         <p role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
-          Uploaded. Your file is saved.
+          Handed in. Your file is saved.
         </p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        {busy ? (
-          <Button variant="outline" size="sm" onClick={() => cancel.current?.()}>
+        {stage === "uploading" ? (
+          <Button variant="outline" size="sm" onClick={() => stopper.current?.abort()}>
             Cancel upload
           </Button>
         ) : (
-          <Button size="sm" onClick={upload} disabled={!file || Boolean(problem)}>
-            <UploadIcon className="size-4" /> {label}
+          <Button size="sm" onClick={upload} disabled={!file || busy || Boolean(problem && !stopped)}>
+            <UploadIcon className="size-4" /> {stopped && file ? "Continue upload" : label}
           </Button>
         )}
         {note && <p className="text-xs text-muted">{note}</p>}

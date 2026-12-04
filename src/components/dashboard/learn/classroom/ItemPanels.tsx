@@ -292,7 +292,13 @@ export function ExamPanel({ item, detail }: { item: ItemDetail; detail: ExamDeta
                 The exam ends at {timeLabel(exam.ends_at)}. Upload your answer by {timeLabel(exam.closes_at)}:{" "}
                 <TimeLeft to={exam.closes_at} refreshAtEnd className="font-semibold text-ink tabular-nums" /> left.
               </p>
-              <UploadBox path={`exams/${exam.id}/answer`} rules={detail.upload} label="Submit answer" note="You can submit only once: check your file first." />
+              <UploadBox
+                target={{ exam_id: exam.id }}
+                submitPath={`exams/${exam.id}/answer`}
+                rules={detail.upload}
+                label="Submit answer"
+                note="You can submit only once: check your file first."
+              />
             </div>
           )}
 
@@ -341,7 +347,8 @@ export function AssignmentPanel({ item, detail }: { item: ItemDetail; detail: As
             </p>
           )}
           <UploadBox
-            path={`assignments/${work.id}/submission`}
+            target={{ assignment_id: work.id }}
+            submitPath={`assignments/${work.id}/submission`}
             rules={detail.upload}
             label={mine ? "Upload new file" : "Upload"}
             note="You can replace your file until the deadline, unless it's already marked."

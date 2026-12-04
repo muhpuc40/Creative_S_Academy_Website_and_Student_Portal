@@ -248,7 +248,7 @@ export type ResourceRow = LearnItem & { module: ModuleRef };
 /** A signed or external link (videos, files): signed ones expire after 2 hours. */
 export type MediaLink = { type: "file" | "external"; url: string | null; expires_at: string | null };
 
-/** The formats a student may upload (extension -> MB) and the overall cap. */
+/** The formats a student may upload (extension -> MB, System > File types) and the largest of them. */
 export type UploadRules = { max_mb: number; formats: Record<string, number> };
 
 export type SubmissionDetail = SubmissionBlock & { file_size: number | null; file: MediaLink | null };

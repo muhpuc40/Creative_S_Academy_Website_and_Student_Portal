@@ -1,9 +1,10 @@
-import { forwardUpload } from "@/lib/student/server";
+import { forwardToLaravel } from "@/lib/student/server";
 
-/** POST /api/student/exams/{id}/answer   multipart "file", up to 100 MB (streamed to Laravel) */
+/** POST /api/student/exams/{id}/answer   { upload_id }: hands in the finished upload (once only) */
 export async function POST(request: Request, ctx: RouteContext<"/api/student/exams/[id]/answer">) {
   const { id } = await ctx.params;
   if (!/^\d+$/.test(id)) return Response.json({ message: "Not found.", reason: "not_found" }, { status: 404 });
 
-  return forwardUpload(request, `/exams/${id}/answer`);
+  const body = (await request.json().catch(() => ({}))) as { upload_id?: unknown };
+  return forwardToLaravel(request, `/exams/${id}/answer`, { body: { upload_id: typeof body.upload_id === "string" ? body.upload_id : "" } });
 }
