@@ -16,15 +16,17 @@ export function ClassroomFrame({ outline, top, children }: { outline: React.Reac
 
   return (
     <div className="xl:grid xl:grid-cols-[19rem_minmax(0,1fr)] xl:items-start xl:gap-6">
-      {/* below the topbar (h-16): the topbar stays on top of everything in the page */}
-      {open && <div className="fixed inset-x-0 bottom-0 top-16 z-40 bg-ink/40 xl:hidden" onClick={close} aria-hidden />}
+      {/* below the topbar (h-16): the topbar stays on top of everything in the page. From lg the
+          dashboard sidebar (w-64) is always shown and drawn above the page, so the drawer and its
+          backdrop start at its right edge (lg:left-64), like the topbar. */}
+      {open && <div className="fixed inset-x-0 bottom-0 top-16 z-40 bg-ink/40 lg:left-64 xl:hidden" onClick={close} aria-hidden />}
       <aside
         aria-label="Course content"
         className={cn(
-          "fixed bottom-0 left-0 top-16 z-50 w-[min(22rem,88vw)] overflow-y-auto bg-[#f6f5fa] p-4 transition-[translate,visibility] duration-300",
+          "fixed bottom-0 left-0 top-16 z-50 w-[min(22rem,88vw)] overflow-y-auto lg:left-64 bg-[#f6f5fa] p-4 transition-[translate,visibility] duration-300",
           // xl: a column that stays in view (sticky inside the page's scroll box, under its top padding);
           // pr-3 keeps the counts clear of its own scrollbar
-          "xl:visible xl:sticky xl:top-4 xl:z-auto xl:max-h-[calc(100dvh-6rem)] xl:w-auto xl:translate-x-0 xl:rounded-2xl xl:bg-transparent xl:p-0 xl:pr-3 xl:shadow-none",
+          "xl:visible xl:sticky xl:left-auto xl:top-4 xl:z-auto xl:max-h-[calc(100dvh-6rem)] xl:w-auto xl:translate-x-0 xl:rounded-2xl xl:bg-transparent xl:p-0 xl:pr-3 xl:shadow-none",
           // closed: off-screen and out of the tab order
           open ? "translate-x-0 shadow-2xl" : "invisible -translate-x-full",
         )}

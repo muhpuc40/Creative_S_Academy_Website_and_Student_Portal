@@ -10,7 +10,7 @@ import { CalendarIcon, CheckIcon, CloseIcon, PlusIcon, UsersIcon } from "@/compo
 import { routes } from "@/config/site";
 import type { PostResult } from "@/lib/auth/client";
 import { cart, useCart } from "@/lib/cart/client";
-import type { Plan } from "@/lib/cart/core";
+import type { Cart, Plan } from "@/lib/cart/core";
 import { cn, formatDate, formatTaka } from "@/lib/format";
 import { fieldError, postStudent } from "@/lib/student/client";
 import type { Order, Quote } from "@/types/student";
@@ -61,7 +61,12 @@ const firstOpenBatch = (c: CheckoutCourse) => c.batches.find((b) => !isFull(b))?
 export function CheckoutForm({ offer }: { offer: CheckoutOffer }) {
   const router = useRouter();
   const [changing, startChange] = useTransition();
-  const saved = useCart();
+  const liveCart = useCart();
+  // Once the order is placed the real cart is emptied (navbar badge), but this form keeps the cart it
+  // ordered until the next page opens. Otherwise the emptied cart would change the quote body, ask
+  // Laravel again and show "You already have an order..." while the order page loads.
+  const [orderedCart, setOrderedCart] = useState<Cart | null>(null);
+  const saved = orderedCart ?? liveCart;
   const [voucherInput, setVoucherInput] = useState("");
   const [voucher, setVoucher] = useState(""); // applied code
   const [voucherError, setVoucherError] = useState<string>();
@@ -116,6 +121,7 @@ export function CheckoutForm({ offer }: { offer: CheckoutOffer }) {
       return;
     }
     const order = res.data.data;
+    setOrderedCart(liveCart);
     cart.clear();
     // free (100% voucher): enrolled already. Otherwise the next step is paying.
     router.push(order.status === "paid" ? routes.myCourses : routes.order(order));
