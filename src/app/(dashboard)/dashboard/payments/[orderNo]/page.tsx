@@ -4,18 +4,19 @@ import { Suspense } from "react";
 import { ListSkeleton, LoadError } from "@/components/dashboard/common/PageTitle";
 import { PayForm } from "@/components/dashboard/payments/PayForm";
 import { LinkButton } from "@/components/ui/Button";
+import { ArrowUpRightIcon, DownloadIcon } from "@/components/ui/Icons";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { routes } from "@/config/site";
 import { getPaymentAccounts } from "@/lib/api/payments";
 import { formatDate, formatDateTime, formatTaka } from "@/lib/format";
 import { dueBadge, methodName, orderBadge, paymentBadge } from "@/lib/student/labels";
 import { studentGet } from "@/lib/student/server";
-import type { Order, Payment } from "@/types/student";
+import type { Order, OrderInvoice, Payment } from "@/types/student";
 
 /**
  * /dashboard/payments/{orderNo} (e.g. CSA-2611-0001) : one order, by its number. What each course costs, which dues are paid,
  * the payment form (send money to one of our accounts, then submit the TrxID),
- * and the payments sent so far with their verification status.
+ * and the payments sent so far with their verification status (a verified one has its invoice).
  */
 export const metadata = { title: "Order" };
 
@@ -108,7 +109,7 @@ async function OrderDetails({ params }: { params: PageProps<"/dashboard/payments
           </p>
         ))}
 
-      {payments.length > 0 && <PaymentHistory payments={payments} />}
+      <PaymentHistory payments={payments} invoices={order.invoices ?? []} />
     </>
   );
 }
@@ -152,28 +153,65 @@ function StatusMessage({ order, verifying }: { order: Order; verifying: boolean 
   return null;
 }
 
-function PaymentHistory({ payments }: { payments: Payment[] }) {
+/**
+ * The payments sent for this order. A verified one carries its invoice (View on the invoice site, or the PDF);
+ * free courses have their own BDT 0 invoice, shown as one more row. Nothing when there's neither.
+ */
+function PaymentHistory({ payments, invoices }: { payments: Payment[]; invoices: OrderInvoice[] }) {
+  const freeInvoice = invoices.find((invoice) => invoice.payment_id === null);
+  if (payments.length === 0 && !freeInvoice) return null;
+
   return (
     <section className="rounded-2xl border border-line bg-white p-5">
       <h3 className="font-semibold text-ink">Payments you sent</h3>
       <ul className="mt-4 divide-y divide-line">
-        {payments.map((p) => (
-          <li key={p.id} className="py-3 text-sm first:pt-0 last:pb-0">
+        {payments.map((p) => {
+          const invoice = invoices.find((i) => i.payment_id === p.id);
+          return (
+            <li key={p.id} className="py-3 text-sm first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-ink">
+                  {formatTaka(Number(p.amount))} by {methodName(p.method, p.provider)}
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <StatusBadge badge={paymentBadge[p.status]} />
+                  {invoice && <InvoiceLinks invoice={invoice} />}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted">
+                {formatDateTime(p.created_at)}
+                {p.trx_id && <> · TrxID {p.trx_id}</>} · {p.installments.map((i) => i.title).join(", ")}
+              </p>
+              {p.status === "rejected" && p.reject_reason && <p className="mt-1 text-xs font-medium text-red-700">Reason: {p.reject_reason}</p>}
+            </li>
+          );
+        })}
+        {freeInvoice && (
+          <li className="py-3 text-sm first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium text-ink">
-                {formatTaka(Number(p.amount))} by {methodName(p.method, p.provider)}
-              </span>
-              <StatusBadge badge={paymentBadge[p.status]} />
+              <span className="font-medium text-ink">{formatTaka(0)} · free, nothing to pay</span>
+              <InvoiceLinks invoice={freeInvoice} />
             </div>
-            <p className="mt-1 text-xs text-muted">
-              {formatDateTime(p.created_at)}
-              {p.trx_id && <> · TrxID {p.trx_id}</>} · {p.installments.map((i) => i.title).join(", ")}
-            </p>
-            {p.status === "rejected" && p.reject_reason && <p className="mt-1 text-xs font-medium text-red-700">Reason: {p.reject_reason}</p>}
+            <p className="mt-1 text-xs text-muted">{formatDate(freeInvoice.issued_at)}</p>
           </li>
-        ))}
+        )}
       </ul>
     </section>
+  );
+}
+
+/** Opens the invoice on the invoice site (new tab), or downloads it as a PDF. */
+function InvoiceLinks({ invoice }: { invoice: OrderInvoice }) {
+  const link = "inline-flex h-7 items-center gap-1 rounded-full border border-brand px-3 text-xs font-semibold text-brand transition hover:bg-soft";
+  return (
+    <span className="flex items-center gap-2">
+      <a href={invoice.url} target="_blank" rel="noopener noreferrer" className={link} title={`Invoice ${invoice.invoice_no}`}>
+        Invoice <ArrowUpRightIcon className="size-3.5" />
+      </a>
+      <a href={invoice.download_url} className={link} title={`Download ${invoice.invoice_no} as PDF`}>
+        <DownloadIcon className="size-3.5" /> PDF
+      </a>
+    </span>
   );
 }
 

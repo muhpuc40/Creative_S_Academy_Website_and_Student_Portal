@@ -46,7 +46,20 @@ export type Order = {
   completed_at: string | null;
   cancelled_at: string | null;
   items: OrderItem[];
+  /** only on one order (GET orders/{no}): one per verified payment, plus a BDT 0 one for free courses */
+  invoices?: OrderInvoice[];
   created_at: string;
+};
+
+export type OrderInvoice = {
+  invoice_no: string;
+  /** null = the BDT 0 invoice of the free courses */
+  payment_id: number | null;
+  amount: Money;
+  issued_at: string;
+  /** the public invoice page (on the invoice site) and its PDF */
+  url: string;
+  download_url: string;
 };
 
 export type Payment = {

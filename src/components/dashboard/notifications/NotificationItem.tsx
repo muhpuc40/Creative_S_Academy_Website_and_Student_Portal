@@ -24,6 +24,7 @@ const LOOKS: Record<string, Look> = {
   class_added: { icon: VideoIcon, tone: info },
   class_changed: { icon: CalendarIcon, tone: warn },
   class_cancelled: { icon: CalendarIcon, tone: bad },
+  voucher_given: { icon: WalletIcon, tone: good },
 };
 
 /** Only a path on this site; anything else opens the notifications page. */
