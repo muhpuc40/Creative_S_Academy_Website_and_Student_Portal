@@ -10,10 +10,13 @@ import { cookies } from "next/headers";
  *              signed in before skips the OTP step, and the device limit works.
  *  csa_auth    "1" while signed in, readable by JavaScript. Holds no secret: it only lets the
  *              navbar show "Dashboard" instead of "Login".
+ *  csa_visitor Affiliate link visitor id from Laravel, httpOnly, kept for the program's cookie_days.
+ *              Set by /api/ref/[code], sent with sign-up so the new student belongs to that affiliate.
  */
 export const TOKEN_COOKIE = "csa_token";
 const DEVICE_COOKIE = "csa_device";
 const HINT_COOKIE = "csa_auth";
+export const VISITOR_COOKIE = "csa_visitor";
 
 const DAY = 60 * 60 * 24;
 const TOKEN_MAX_AGE = 30 * DAY; // same as Laravel sanctum.expiration (43200 minutes)
@@ -61,4 +64,9 @@ export async function endSession(): Promise<void> {
   const jar = await cookies();
   jar.delete(TOKEN_COOKIE);
   jar.delete(HINT_COOKIE);
+}
+
+/** Remembers the affiliate link visitor (see csa_visitor above). */
+export async function keepVisitor(token: string, days: number): Promise<void> {
+  (await cookies()).set(VISITOR_COOKIE, token, { ...base, httpOnly: true, maxAge: Math.max(1, days) * DAY });
 }

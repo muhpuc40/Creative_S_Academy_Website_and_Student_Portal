@@ -76,6 +76,41 @@ export async function studentChunk(path: string, request: Request, token: string
 }
 
 /**
+ * Records a visit through an affiliate link: POST /api/v1/ref/{code}/click.
+ * Laravel answers 200 either way; `tracked: false` = unknown, unapproved or suspended affiliate, or the
+ * program is off. `visitorToken` (from an earlier visit) keeps one browser as one visitor.
+ * `courseSlug`: the link opened a course page, so the click is counted for that course.
+ * Never throws: an unreachable API counts as not tracked.
+ */
+export async function recordRefClick(
+  code: string,
+  { visitorToken, landingUrl, courseSlug, from }: { visitorToken?: string; landingUrl: string; courseSlug?: string; from: Request },
+): Promise<{ tracked: boolean; visitorToken?: string; cookieDays?: number }> {
+  const headers: Record<string, string> = { Accept: "application/json", "Content-Type": "application/json" };
+  const userAgent = from.headers.get("user-agent");
+  if (userAgent) headers["User-Agent"] = userAgent;
+  const ip = visitorIp(from);
+  if (ip) headers["X-Forwarded-For"] = ip;
+  const referer = from.headers.get("referer");
+  if (referer) headers.Referer = referer;
+
+  try {
+    const res = await fetch(`${API_URL}/api/v1/ref/${encodeURIComponent(code)}/click`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ visitor_token: visitorToken || undefined, landing_url: landingUrl.slice(0, 500), course_slug: courseSlug }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = (await res.json().catch(() => ({}))) as { tracked?: boolean; visitor_token?: string; cookie_days?: number };
+    if (!res.ok || !data.tracked || typeof data.visitor_token !== "string") return { tracked: false };
+    return { tracked: true, visitorToken: data.visitor_token, cookieDays: Number(data.cookie_days) || 30 };
+  } catch {
+    return { tracked: false };
+  }
+}
+
+/**
  * The visitor's IP, passed to Laravel (it trusts this website's server) for login history,
  * device records and rate limits.
  * The LAST X-Forwarded-For entry is used: it is the one added by the server right in front of this

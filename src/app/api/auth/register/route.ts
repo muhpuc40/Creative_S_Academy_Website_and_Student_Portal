@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { deviceId } from "@/lib/auth/cookies";
+import { deviceId, VISITOR_COOKIE } from "@/lib/auth/cookies";
 import { describeDevice, normalizePhone, studentApi } from "@/lib/auth/laravel";
 import { authResponse, fromOtherSite, readFields } from "@/lib/auth/respond";
 
@@ -13,8 +13,8 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
 
   const { name, email, phone, password } = await readFields(request, ["name", "email", "phone", "password"]);
-  // Affiliate link visitor (?ref=CODE), once that flow sets this cookie.
-  const visitorToken = (await cookies()).get("csa_visitor")?.value;
+  // came through an affiliate link (?ref=CODE): the new student belongs to that affiliate
+  const visitorToken = (await cookies()).get(VISITOR_COOKIE)?.value;
 
   const res = await studentApi("/register", {
     from: request,
