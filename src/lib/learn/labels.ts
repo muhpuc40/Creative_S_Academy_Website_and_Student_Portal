@@ -114,6 +114,14 @@ export function timeLabel(value: string): string {
   return timeFormat.format(new Date(value));
 }
 
+/** ISO time (or a Date) -> "2026-12-15", its day in Bangladesh (calendar keys). */
+const isoDayFormat = dhaka({ year: "numeric", month: "2-digit", day: "2-digit" });
+export function dayKey(value: string | Date): string {
+  const parts = isoDayFormat.formatToParts(typeof value === "string" ? new Date(value) : value);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 /** True when two ISO times fall on the same Bangladesh day. */
 export function sameDay(a: string, b: string): boolean {
   return keyFormat.format(new Date(a)) === keyFormat.format(new Date(b));

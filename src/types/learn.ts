@@ -291,3 +291,19 @@ export type ExamDetail = {
 
 /** GET items/{id}/play and classes/{id}/recording */
 export type PlayLink = MediaLink & { name: string | null; resume_at: number | null };
+
+/** GET dashboard: one course on the student's home page (soonest first in each list). */
+export type DashboardCourse = {
+  course: { title: string; slug: string; thumbnail: string | null };
+  batch: { name: string | null };
+  enrollment: { id: number; progress_percent: number; completed_at: string | null; has_access: boolean };
+  /** false = nothing done yet ("Get started" rather than "Continue") */
+  started: boolean;
+  continue: (LearnItem & { module: ModuleRef }) | null;
+  classes: (ClassBlock & DashboardRef)[];
+  exams: (ExamBlock & DashboardRef)[];
+  assignments: (AssignmentBlock & DashboardRef)[];
+};
+
+/** Where a dashboard row opens: its item in the classroom. `title` is the item's name. */
+export type DashboardRef = { item_id: number; title: string; module: ModuleRef };
