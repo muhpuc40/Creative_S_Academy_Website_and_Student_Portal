@@ -50,7 +50,7 @@ export const siteConfig = {
     community: "https://www.facebook.com/groups/247950569679890",
   },
 
-  certificateSite: "https://certificate.creativesacademy.com",
+  certificateSite: "https://certificate.creative-s-academy.com",
 } as const;
 
 /**

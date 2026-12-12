@@ -3,6 +3,7 @@ import { Logo } from "@/components/shared/Logo";
 import { Container } from "@/components/ui/Container";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { MailIcon, MapPinIcon, PhoneIcon } from "@/components/ui/Icons";
+import { socialPlatform } from "@/components/ui/SocialIcons";
 import { routes, siteConfig } from "@/config/site";
 import type { Category } from "@/types/api";
 
@@ -19,28 +20,33 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             {siteConfig.description}
           </p>
           {socialLinks.length > 0 && (
-            <div className="flex flex-wrap gap-3 text-sm">
-              {socialLinks.map(([name, href]) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="capitalize text-muted hover:text-brand">
-                  {name}
-                </a>
-              ))}
+            <div className="flex flex-wrap gap-1.5">
+              {socialLinks.map(([name, href]) => {
+                const { label, Icon } = socialPlatform(name);
+                return (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="grid size-8 place-items-center rounded-full border border-line bg-white text-muted transition hover:border-brand hover:text-brand">
+                    <Icon className="size-4" />
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>
 
         <FooterColumn title="Explore">
-          <FooterLink href={routes.home}>Home</FooterLink>
-          <FooterLink href={routes.courses}>All courses</FooterLink>
           <FooterLink href={siteConfig.certificateSite}>
             Verify a certificate
           </FooterLink>
           <FooterLink href={routes.login}>Student login</FooterLink>
+          <FooterLink href={routes.login}>Affiliate login</FooterLink>
+          <FooterLink href={routes.login}>Instructor login</FooterLink>
           <FooterLink href={routes.register}>Create an account</FooterLink>
         </FooterColumn>
 
@@ -94,7 +100,7 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <p>
             © <CopyrightYear /> {siteConfig.name}. All rights reserved.
           </p>
-          <p>Pay with mobile banking or bank transfer.</p>
+          <p>Developed By Minhaj Uddin Hassan</p>
         </Container>
       </div>
     </footer>
