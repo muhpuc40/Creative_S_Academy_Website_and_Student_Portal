@@ -6,17 +6,19 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").rep
 export type LaravelResponse = { status: number; data: Record<string, unknown> };
 
 type Options = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT";
   body?: Record<string, unknown>;
+  /** multipart (a photo upload); sent as is, instead of `body` */
+  form?: FormData;
   token?: string;
   /** The visitor's request, so Laravel sees their browser and IP, not this server's. */
   from?: Request;
 };
 
-/** POST/GET /api/v1/student{path}. Never throws: an unreachable API comes back as status 503. */
-export async function studentApi(path: string, { method = "POST", body, token, from }: Options = {}): Promise<LaravelResponse> {
+/** POST/GET/PUT /api/v1/student{path}. Never throws: an unreachable API comes back as status 503. */
+export async function studentApi(path: string, { method = "POST", body, form, token, from }: Options = {}): Promise<LaravelResponse> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body) headers["Content-Type"] = "application/json";
+  if (body && !form) headers["Content-Type"] = "application/json"; // FormData sets its own multipart boundary
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const userAgent = from?.headers.get("user-agent");
@@ -28,7 +30,7 @@ export async function studentApi(path: string, { method = "POST", body, token, f
     const res = await fetch(`${API_URL}/api/v1/student${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: form ?? (body ? JSON.stringify(body) : undefined),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });

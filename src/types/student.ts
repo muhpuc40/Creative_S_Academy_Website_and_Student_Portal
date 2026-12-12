@@ -153,3 +153,15 @@ export type NotificationPage = { data: StudentNotification[]; unread: number; ne
 
 /** Comes with GET me: the bell's badge, and browser notifications for this login. */
 export type NotificationSummary = { unread: number; push_available: boolean; push_enabled: boolean };
+
+/** A signed-in device (GET /devices), shown in Settings. */
+export type Device = {
+  id: number;
+  device_name: string | null;
+  platform: string | null;
+  browser: string | null;
+  /** "Dhaka, Bangladesh"; null for a local address or when unknown */
+  location: string | null;
+  last_used_at: string | null;
+  is_current: boolean;
+};

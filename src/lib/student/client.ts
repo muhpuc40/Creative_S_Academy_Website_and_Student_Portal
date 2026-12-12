@@ -5,13 +5,18 @@ import { readResult, type PostResult } from "@/lib/auth/client";
  * POST /api/student/{path} with JSON.
  * If the session has ended, the student is sent to log in and comes back to this page afterwards.
  */
-export async function postStudent<T>(path: string, body: Record<string, unknown>): Promise<PostResult<T>> {
+export function postStudent<T>(path: string, body: Record<string, unknown>): Promise<PostResult<T>> {
+  return sendStudent<T>(path, "POST", body);
+}
+
+/** POST or PUT /api/student/{path}: a JSON object goes as JSON, FormData as multipart (same session handling). */
+export async function sendStudent<T>(path: string, method: "POST" | "PUT", body: Record<string, unknown> | FormData): Promise<PostResult<T>> {
   let result: PostResult<T>;
   try {
     const res = await fetch(`/api/student/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body),
+      method,
+      headers: body instanceof FormData ? { Accept: "application/json" } : { "Content-Type": "application/json", Accept: "application/json" },
+      body: body instanceof FormData ? body : JSON.stringify(body),
     });
     result = await readResult<T>(res);
   } catch {
