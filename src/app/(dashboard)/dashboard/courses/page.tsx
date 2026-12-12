@@ -53,7 +53,7 @@ async function Courses() {
       )}
 
       {enrollments.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-8 text-center">
+        <div className="rounded-2xl border border-line bg-surface p-8 text-center">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-soft text-brand">
             <BookIcon className="size-6" />
           </span>
@@ -83,7 +83,7 @@ function CourseCard({ enrollment: e }: { enrollment: Enrollment }) {
   const completed = Boolean(e.completed_at);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative aspect-[16/7] bg-soft">
         {e.course.thumbnail && <Image src={e.course.thumbnail} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />}
         {completed && (

@@ -88,7 +88,7 @@ async function AttendanceList({ params }: { params: PageProps<"/dashboard/course
 
 function Stat({ label, value, wide = false }: { label: string; value: string | number; wide?: boolean }) {
   return (
-    <div className={wide ? "col-span-2 rounded-2xl border border-line bg-white p-5 sm:col-span-1" : "rounded-2xl border border-line bg-white p-5"}>
+    <div className={wide ? "col-span-2 rounded-2xl border border-line bg-surface p-5 sm:col-span-1" : "rounded-2xl border border-line bg-surface p-5"}>
       <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold text-ink">{value}</p>
     </div>

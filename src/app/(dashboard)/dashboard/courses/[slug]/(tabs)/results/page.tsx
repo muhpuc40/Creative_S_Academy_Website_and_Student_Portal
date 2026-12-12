@@ -89,7 +89,7 @@ async function ResultList({ params }: { params: PageProps<"/dashboard/courses/[s
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold text-ink">{value}</p>
     </div>

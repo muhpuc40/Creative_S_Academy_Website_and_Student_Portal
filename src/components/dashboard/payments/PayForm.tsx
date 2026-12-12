@@ -93,7 +93,7 @@ export function PayForm({ order, accounts }: { order: Order; accounts: PaymentAc
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5">
+    <section className="rounded-2xl border border-line bg-surface p-5">
       <h3 className="font-semibold text-ink">Make a payment</h3>
 
       {/* 1. dues */}

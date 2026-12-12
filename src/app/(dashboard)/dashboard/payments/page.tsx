@@ -30,7 +30,7 @@ async function Orders() {
 
   if (orders.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-8 text-center">
+      <div className="rounded-2xl border border-line bg-surface p-8 text-center">
         <p className="font-semibold text-ink">No orders yet</p>
         <p className="mt-1 text-sm text-muted">When you enroll in a course, its order and payments show here.</p>
         <LinkButton href={routes.courses} className="mt-5">
@@ -58,7 +58,7 @@ function OrderCard({ order }: { order: Order }) {
   const expires = order.status === "pending" ? formatDateTime(order.expires_at) : null;
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href={routes.order(order)} className="font-semibold text-ink hover:text-brand">

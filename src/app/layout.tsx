@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { MetaPixel } from "@/components/shared/MetaPixel";
 import { siteConfig } from "@/config/site";
 import { getHomeData } from "@/lib/api/home";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 // Self-hosted fonts (Inter for text, Poppins for headings): no request to Google at build or run time.
@@ -67,7 +68,12 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
+    // suppressHydrationWarning: the script below may add data-theme before React starts (only on <html>)
+    <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
+      <head>
+        {/* the student panel's light/dark choice, set before the first paint so it never flashes */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         {children}
         {/* loads the pixel ID from the API and reads the URL, so it never holds the page back */}

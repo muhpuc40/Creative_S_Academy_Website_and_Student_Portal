@@ -32,7 +32,7 @@ export function LockNotice({ item, ctx }: { item: Pick<LearnItem, "reason" | "av
 
   return (
     <div className="rounded-2xl bg-soft/70 px-6 py-8 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-white text-brand-purple">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-surface text-brand-purple">
         <LockIcon className="size-6" />
       </span>
       <p className="mx-auto mt-4 max-w-md text-sm text-ink">{lockMessage(item.reason, item.available_at)}</p>
@@ -105,7 +105,7 @@ export function ResourcePanel({ item }: { item: ItemDetail }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-soft/60 p-5">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-purple">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-brand-purple">
           <FileIcon className="size-6" />
         </span>
         <div className="min-w-0">

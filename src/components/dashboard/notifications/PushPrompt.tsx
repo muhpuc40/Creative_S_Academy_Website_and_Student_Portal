@@ -62,7 +62,7 @@ export function PushPrompt() {
           Not now
         </Button>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-muted hover:bg-white hover:text-ink">
+      <button type="button" onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink">
         <CloseIcon className="size-4" />
       </button>
     </section>

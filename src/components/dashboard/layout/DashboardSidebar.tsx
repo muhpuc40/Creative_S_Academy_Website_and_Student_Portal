@@ -20,11 +20,11 @@ type Props = {
 export function DashboardSidebar({ open, onClose }: Props) {
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-ink/50 lg:hidden" onClick={onClose} aria-hidden />}
+      {open && <div className="fixed inset-0 z-40 bg-night/50 lg:hidden" onClick={onClose} aria-hidden />}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ink text-white transition-transform duration-300 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-surface text-ink transition-transform duration-300 lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Dashboard"
@@ -34,10 +34,10 @@ export function DashboardSidebar({ open, onClose }: Props) {
             <Image src="/icon-192.png" alt="" width={36} height={36} className="rounded-lg" />
             <span className="font-heading text-sm font-semibold leading-tight">
               {siteConfig.name}
-              <span className="block text-xs font-normal text-white/60">Student panel</span>
+              <span className="block text-xs font-normal text-muted">Student panel</span>
             </span>
           </Link>
-          <button type="button" onClick={onClose} aria-label="Close menu" className="grid size-9 place-items-center rounded-lg hover:bg-white/10 lg:hidden">
+          <button type="button" onClick={onClose} aria-label="Close menu" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-soft hover:text-ink lg:hidden">
             <CloseIcon />
           </button>
         </div>
@@ -50,7 +50,7 @@ export function DashboardSidebar({ open, onClose }: Props) {
           </Suspense>
         </nav>
 
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-line p-3">
           <LogoutButton />
         </div>
       </aside>
@@ -76,7 +76,7 @@ function NavLinks({ activeHref, onClose }: { activeHref: string | null; onClose:
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                isActive ? "bg-brand-gradient text-white shadow-lg shadow-brand/30" : "text-white/70 hover:bg-white/10 hover:text-white",
+                isActive ? "bg-brand-gradient text-white shadow-lg shadow-brand/30" : "text-muted hover:bg-soft hover:text-ink",
               )}
             >
               <Icon className="size-5" /> {item.label}

@@ -69,7 +69,7 @@ export function ItemMark({ item, className }: { item: Pick<LearnItem, "done" | "
     );
   }
   return (
-    <span className={cn(base, "border-2 border-line bg-white")}>
+    <span className={cn(base, "border-2 border-line bg-surface")}>
       <span className="sr-only">Not done yet</span>
     </span>
   );
@@ -78,7 +78,7 @@ export function ItemMark({ item, className }: { item: Pick<LearnItem, "done" | "
 /** A white box with an optional heading line (title + something on the right). */
 export function Card({ title, action, className, children }: { title?: React.ReactNode; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("rounded-2xl border border-line bg-white p-5", className)}>
+    <section className={cn("rounded-2xl border border-line bg-surface p-5", className)}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h3 className="font-semibold text-ink">{title}</h3>}

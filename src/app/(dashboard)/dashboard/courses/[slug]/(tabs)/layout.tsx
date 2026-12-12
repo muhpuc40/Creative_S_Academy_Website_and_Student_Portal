@@ -41,8 +41,8 @@ async function Header({ params }: { params: LayoutProps<"/dashboard/courses/[slu
 function HeaderSkeleton() {
   return (
     <div className="space-y-5" aria-hidden>
-      <div className="h-4 w-24 animate-pulse rounded bg-white" />
-      <div className="h-16 animate-pulse rounded-2xl bg-white" />
+      <div className="h-4 w-24 animate-pulse rounded bg-surface" />
+      <div className="h-16 animate-pulse rounded-2xl bg-surface" />
       <CourseTabsSkeleton />
     </div>
   );

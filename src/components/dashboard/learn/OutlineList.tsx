@@ -38,7 +38,7 @@ export function OutlineList({ slug, outline, current }: Props) {
               <details
                 key={module.id}
                 open={compact ? current?.moduleId === module.id : true}
-                className="group overflow-hidden rounded-xl border border-line bg-white"
+                className="group overflow-hidden rounded-xl border border-line bg-surface"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-soft/50 [&::-webkit-details-marker]:hidden">
                   <div className="min-w-0 flex-1">

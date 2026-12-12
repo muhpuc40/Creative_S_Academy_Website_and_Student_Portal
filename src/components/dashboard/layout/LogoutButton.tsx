@@ -21,7 +21,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-60"
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-soft hover:text-ink disabled:opacity-60"
     >
       <LogOutIcon className="size-5" /> {busy ? "Logging out…" : "Log out"}
     </button>

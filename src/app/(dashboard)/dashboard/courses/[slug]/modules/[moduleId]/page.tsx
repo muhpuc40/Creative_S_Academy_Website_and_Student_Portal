@@ -92,7 +92,7 @@ async function Classroom({ params, searchParams }: Pick<Props, "params" | "searc
       {!item ? (
         <Empty>Nothing has been added to this module yet.</Empty>
       ) : (
-        <section key={item.id} className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section key={item.id} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-brand-purple">
@@ -180,12 +180,12 @@ function ClassroomSkeleton() {
   return (
     <div className="xl:grid xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-6" aria-hidden>
       <div className="hidden space-y-3 xl:block">
-        <div className="h-5 w-40 animate-pulse rounded bg-white" />
-        <div className="h-72 animate-pulse rounded-2xl bg-white" />
+        <div className="h-5 w-40 animate-pulse rounded bg-surface" />
+        <div className="h-72 animate-pulse rounded-2xl bg-surface" />
       </div>
       <div className="space-y-5">
-        <div className="h-14 w-2/3 animate-pulse rounded-xl bg-white" />
-        <div className="aspect-video w-full animate-pulse rounded-2xl bg-white" />
+        <div className="h-14 w-2/3 animate-pulse rounded-xl bg-surface" />
+        <div className="aspect-video w-full animate-pulse rounded-2xl bg-surface" />
       </div>
     </div>
   );

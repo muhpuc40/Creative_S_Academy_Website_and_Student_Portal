@@ -63,7 +63,7 @@ async function OrderDetails({ params }: { params: PageProps<"/dashboard/payments
 
       <StatusMessage order={order} verifying={verifying} />
 
-      <section className="rounded-2xl border border-line bg-white p-5">
+      <section className="rounded-2xl border border-line bg-surface p-5">
         <h3 className="font-semibold text-ink">What you&apos;re paying for</h3>
         {/* each course at its own price; its dues below are after any combo/voucher discount */}
         <div className="mt-4 space-y-5">
@@ -162,7 +162,7 @@ function PaymentHistory({ payments, invoices }: { payments: Payment[]; invoices:
   if (payments.length === 0 && !freeInvoice) return null;
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-5">
+    <section className="rounded-2xl border border-line bg-surface p-5">
       <h3 className="font-semibold text-ink">Payments you sent</h3>
       <ul className="mt-4 divide-y divide-line">
         {payments.map((p) => {

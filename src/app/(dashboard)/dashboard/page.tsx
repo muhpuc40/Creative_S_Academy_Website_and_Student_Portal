@@ -30,7 +30,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
       <PushPrompt />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href={routes.myCourses} className="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40">
+        <Link href={routes.myCourses} className="rounded-2xl border border-line bg-surface p-5 transition hover:border-brand/40">
           <span className="grid size-10 place-items-center rounded-xl bg-soft text-brand">
             <BookIcon className="size-5" />
           </span>
@@ -42,7 +42,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
           <p className="text-sm text-muted">Enrolled courses</p>
         </Link>
         {CARDS.map(({ label, icon: Icon }) => (
-          <div key={label} className="rounded-2xl border border-line bg-white p-5">
+          <div key={label} className="rounded-2xl border border-line bg-surface p-5">
             <span className="grid size-10 place-items-center rounded-xl bg-soft text-brand">
               <Icon className="size-5" />
             </span>

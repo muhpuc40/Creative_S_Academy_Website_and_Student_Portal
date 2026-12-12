@@ -7,9 +7,12 @@
   --color-brand-purple: #8437e7; /* purple */
   --color-brand-dark: #5b1f9e;
   --color-ink: #1a1530; /* headings / main text */
+  --color-night: #1a1530; /* dark backgrounds that stay dark in both themes (overlays behind drawers) */
   --color-muted: #6b6880; /* secondary text */
   --color-soft: #f7f3fe; /* light purple background */
   --color-line: #ece6f7; /* borders */
+  --color-surface: #ffffff; /* cards in the student panel (dark in its dark theme) */
+  --color-page: #f6f5fa; /* the student panel's page background */
   --color-whatsapp: #25d366;
 
   --animate-corner-in: corner-in 0.4s ease-out;
@@ -37,6 +40,59 @@
   @keyframes slide-down {
     from { opacity: 0; transform: translateY(-12px); }
     to { opacity: 1; transform: none; }
+  }
+}
+
+/* Student panel dark theme. <html data-theme="dark|light"> is the student's choice (lib/theme.ts);
+   no attribute = follow the device. Only the student panel (.student-panel) has dark colours: the
+   website never uses dark:, and the colour swap below is scoped to the panel. */
+@custom-variant dark {
+  &:where(:root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Most of the panel is drawn with these tokens and Tailwind's status colours, so swapping the
+   variables gives the dark theme: light shades (50-200) become dark tints, dark shades become light. */
+.student-panel {
+  color-scheme: light;
+  @variant dark {
+    color-scheme: dark;
+    --color-brand: #c75ce4;
+    --color-ink: #ecebf5;
+    --color-muted: #a29fb8;
+    --color-line: #2c2843;
+    --color-soft: #221d38;
+    --color-surface: #17142a;
+    --color-page: #0e0c1b;
+
+    --color-slate-100: #24213a;
+    --color-slate-200: #2f2b48;
+    --color-slate-500: #a29fb8;
+    --color-slate-600: #b9b6cc;
+    --color-slate-700: #d3d1e1;
+    --color-amber-50: #2e2410;
+    --color-amber-600: #fbbf24;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+    --color-red-50: #34161b;
+    --color-red-600: #f87171;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-green-50: #11291c;
+    --color-green-700: #86efac;
+    --color-green-800: #bbf7d0;
+    --color-emerald-50: #0f2a22;
+    --color-emerald-600: #34d399;
+    --color-blue-50: #14213d;
+    --color-blue-700: #93c5fd;
+    --color-blue-800: #bfdbfe;
   }
 }
 

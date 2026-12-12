@@ -21,7 +21,7 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="space-y-4" aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-28 animate-pulse rounded-2xl bg-white" />
+        <div key={i} className="h-28 animate-pulse rounded-2xl bg-surface" />
       ))}
     </div>
   );

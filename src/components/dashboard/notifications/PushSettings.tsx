@@ -54,7 +54,7 @@ export function PushSettingsCard() {
   const { push } = useNotifications();
   const { busy, error, turnOn, turnOff } = usePushAction();
 
-  if (push === "unknown") return <div className="h-24 animate-pulse rounded-2xl bg-white" aria-hidden />;
+  if (push === "unknown") return <div className="h-24 animate-pulse rounded-2xl bg-surface" aria-hidden />;
   if (push === "unavailable") return null;
 
   const text = {
@@ -66,7 +66,7 @@ export function PushSettingsCard() {
   }[push];
 
   return (
-    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5">
+    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5">
       <span className={push === "on" ? "grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600" : "grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-brand"}>
         {push === "on" ? <CheckIcon className="size-5" /> : <BellIcon className="size-5" />}
       </span>

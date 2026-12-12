@@ -150,7 +150,7 @@ export function NotificationBell({ initial }: { initial: NotificationSummary | n
         <div
           role="dialog"
           aria-label="Notifications"
-          className="animate-slide-down fixed inset-x-2 top-[4.25rem] z-40 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-xl shadow-ink/10 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:max-h-[34rem] sm:w-96"
+          className="animate-slide-down fixed inset-x-2 top-[4.25rem] z-40 flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-night/10 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:max-h-[34rem] sm:w-96"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <h2 className="font-semibold text-ink">Notifications</h2>

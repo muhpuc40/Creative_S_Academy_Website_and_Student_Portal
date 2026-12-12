@@ -52,7 +52,7 @@ export function NotificationsFeed({ initial }: { initial: NotificationPage }) {
 
   if (items.length === 0 && version === seen) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-10 text-center">
+      <div className="rounded-2xl border border-line bg-surface p-10 text-center">
         <span className="mx-auto grid size-12 place-items-center rounded-full bg-soft text-brand">
           <BellIcon className="size-5" />
         </span>
@@ -83,7 +83,7 @@ export function NotificationsFeed({ initial }: { initial: NotificationPage }) {
 
       {error && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
 
-      <ul className={cn("divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white", busy === "new" && "opacity-60")}>
+      <ul className={cn("divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface", busy === "new" && "opacity-60")}>
         {items.map((item) => (
           <li key={item.id}>
             <NotificationItem item={item} onOpen={openItem} />

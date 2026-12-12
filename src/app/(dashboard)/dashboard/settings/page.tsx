@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadError, PageTitle } from "@/components/dashboard/common/PageTitle";
+import { AppearanceCard } from "@/components/dashboard/settings/AppearanceCard";
 import { DevicesCard, type DeviceItem } from "@/components/dashboard/settings/DevicesCard";
 import { PasswordCard } from "@/components/dashboard/settings/PasswordCard";
 import { ProfileCard } from "@/components/dashboard/settings/ProfileCard";
@@ -11,12 +12,12 @@ import type { Device } from "@/types/student";
 
 export const metadata: Metadata = { title: "Settings" };
 
-/** Profile (name, photo), password and signed-in devices. */
+/** Profile (name, photo), password, light/dark theme and signed-in devices. */
 export default function SettingsPage() {
   return (
     <div className="space-y-6">
-      <PageTitle title="Settings" subtitle="Your profile, password and devices." />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white" aria-hidden />}>
+      <PageTitle title="Settings" subtitle="Your profile, password, theme and devices." />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface" aria-hidden />}>
         <Settings />
       </Suspense>
     </div>
@@ -29,9 +30,10 @@ async function Settings() {
 
   return (
     <div className="space-y-6">
-      {/* Profile, Password, Devices: each full width, one under the other */}
+      {/* Profile, Password, Appearance, Devices: each full width, one under the other */}
       <ProfileCard name={student.name} email={student.email} phone={student.phone} avatar={student.avatar} />
       <PasswordCard />
+      <AppearanceCard />
       {devices.status === 200 ? <DevicesCard devices={((devices.data.data ?? []) as Device[]).map(toItem)} /> : <LoadError />}
     </div>
   );
