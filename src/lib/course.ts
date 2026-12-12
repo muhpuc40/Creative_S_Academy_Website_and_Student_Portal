@@ -61,10 +61,15 @@ export function itemSummary(items: Partial<Record<CourseItemType, number>>): { l
   }));
 }
 
+/** The 11-character video id of a YouTube link (watch, youtu.be, shorts or embed); null for any other link. */
+export function youtubeId(url: string): string | null {
+  return url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1] ?? null;
+}
+
 /** A YouTube link becomes its embed URL (so it plays in the page); any other link stays null. */
 export function youtubeEmbedUrl(url: string): string | null {
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&rel=0` : null;
+  const id = youtubeId(url);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
 }
 
 /** Plain text for a meta description: one line, at most ~160 characters. */

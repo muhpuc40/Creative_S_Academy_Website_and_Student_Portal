@@ -4,7 +4,7 @@
 export const siteConfig = {
   name: "Creative S Academy",
   shortName: "CS Academy",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://creativesacademy.com").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://creative-s-academy.com").replace(/\/+$/, ""),
   tagline: "Learn. Create. Develop. Innovate.",
   description:
     "Develop skills and shape future-ready professionals through innovation and hands-on learning.",
@@ -32,7 +32,7 @@ export const siteConfig = {
 
   // TODO: replace with your real contact details.
   contact: {
-    email: "support@creativesacademy.com",
+    email: "support@creative-s-academy.com",
     call: "+8801796336330",
     telephone: "09649336330",
     address: "Chattogram, Bangladesh",
@@ -48,6 +48,13 @@ export const siteConfig = {
     whatsapp: "https://wa.me/8801796336330",
     pinterest: "https://www.pinterest.com/creativesacademybd/",
     community: "https://www.facebook.com/groups/247950569679890",
+  },
+
+  // The video beside the FAQ on the home page: any YouTube link (watch, youtu.be, shorts or embed).
+  // Empty = no video, the FAQ shows alone.
+  faqVideo: {
+    url: "https://youtu.be/VRN7JbPGoNw",
+    title: "Get to know Creative S Academy",
   },
 
   certificateSite: "https://certificate.creative-s-academy.com",

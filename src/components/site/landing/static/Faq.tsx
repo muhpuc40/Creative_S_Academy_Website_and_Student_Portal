@@ -1,6 +1,10 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ChevronDownIcon } from "@/components/ui/Icons";
+import { siteConfig } from "@/config/site";
+import { youtubeId } from "@/lib/course";
+import { cn } from "@/lib/format";
+import { FaqVideo } from "./FaqVideo";
 
 // Edit the questions here.
 const FAQS = [
@@ -26,22 +30,35 @@ const FAQS = [
   },
 ];
 
-/** Native <details> accordion: works without JavaScript. */
+/**
+ * Native <details> accordion: works without JavaScript. They share name="faq", so opening one closes the open one.
+ * With siteConfig.faqVideo set: the video on the left, the questions on the right (stacked on a phone).
+ */
 export function Faq() {
+  const video = youtubeId(siteConfig.faqVideo.url);
+
   return (
     <section id="faq" className="bg-soft py-16 sm:py-20">
-      <Container className="max-w-3xl">
+      <Container className={video ? "max-w-6xl" : "max-w-3xl"}>
         <SectionHeading eyebrow="FAQ" title="Frequently asked questions" />
-        <div className="mt-10 space-y-3">
-          {FAQS.map((item) => (
-            <details key={item.q} className="group rounded-2xl border border-line bg-white px-5 open:shadow-md open:shadow-brand/5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                {item.q}
-                <ChevronDownIcon className="size-5 shrink-0 text-brand transition group-open:rotate-180" />
-              </summary>
-              <p className="pb-5 text-sm leading-relaxed text-muted">{item.a}</p>
-            </details>
-          ))}
+        <div className={cn("mt-10", video && "grid items-start gap-8 lg:grid-cols-2 lg:gap-10")}>
+          {video && (
+            // stays in view while a long answer is open
+            <div className="lg:sticky lg:top-24">
+              <FaqVideo id={video} title={siteConfig.faqVideo.title} />
+            </div>
+          )}
+          <div className="space-y-3">
+            {FAQS.map((item) => (
+              <details key={item.q} name="faq" className="group rounded-2xl border border-line bg-white px-5 open:shadow-md open:shadow-brand/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <ChevronDownIcon className="size-5 shrink-0 text-brand transition group-open:rotate-180" />
+                </summary>
+                <p className="pb-5 text-sm leading-relaxed text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </Container>
     </section>
