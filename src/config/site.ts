@@ -92,4 +92,7 @@ export const routes = {
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",
+  /** For students and website visitors (affiliates and instructors have their own, on their sites). */
+  terms: "/terms-of-service",
+  privacy: "/privacy-policy",
 } as const;

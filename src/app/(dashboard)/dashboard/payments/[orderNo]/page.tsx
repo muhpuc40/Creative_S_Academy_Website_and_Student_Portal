@@ -23,9 +23,6 @@ export const metadata = { title: "Order" };
 export default function OrderPage({ params }: PageProps<"/dashboard/payments/[orderNo]">) {
   return (
     <div className="space-y-6">
-      <Link href={routes.payments} className="text-sm text-muted hover:text-brand">
-        &larr; All payments
-      </Link>
       <Suspense fallback={<ListSkeleton rows={2} />}>
         <OrderDetails params={params} />
       </Suspense>

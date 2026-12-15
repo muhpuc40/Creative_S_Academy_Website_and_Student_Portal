@@ -101,6 +101,10 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
           <p>
             © <CopyrightYear /> {siteConfig.name}. All rights reserved.
           </p>
+          <p className="flex gap-4">
+            <SmartLink href={routes.terms} className="hover:text-brand">Terms of Service</SmartLink>
+            <SmartLink href={routes.privacy} className="hover:text-brand">Privacy Policy</SmartLink>
+          </p>
           <p>Developed By Minhaj Uddin Hassan</p>
         </Container>
       </div>

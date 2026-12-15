@@ -455,6 +455,23 @@ export function AuthForm({
               </div>
             )}
 
+            {mode === "register" && (
+              <label className="flex items-start gap-2.5 text-sm text-muted">
+                <input type="checkbox" name="agree" required className="mt-0.5 size-4 shrink-0 accent-brand" />
+                <span>
+                  I agree to the{" "}
+                  <Link href={routes.terms} target="_blank" className="font-medium text-brand hover:underline">
+                    Terms of Service
+                  </Link>{" "}
+                  and accept the{" "}
+                  <Link href={routes.privacy} target="_blank" className="font-medium text-brand hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+            )}
+
             <Button type="submit" size="lg" className="w-full" disabled={busy}>
               {busy ? "Please wait…" : TEXT[mode].submit}
             </Button>

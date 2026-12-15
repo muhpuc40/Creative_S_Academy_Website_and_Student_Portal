@@ -19,7 +19,7 @@ export function PageHeader({ crumbs, title, description, tabs = false }: Props) 
       <Container className="relative">
         <Breadcrumbs items={crumbs} />
         <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
-        {description && <p className="mt-3 max-w-2xl text-muted">{description}</p>}
+        {description && <p className="mt-3 max-w-4xl text-muted">{description}</p>}
       </Container>
     </section>
   );

@@ -5,7 +5,8 @@ import { getAllCourses, getCategories } from "@/lib/api/courses";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * /sitemap.xml : the home page, /courses, every category, every published course and every combo on offer.
+ * /sitemap.xml : the home page, /courses, every category, every published course, every combo on offer,
+ * and the Terms of Service and Privacy Policy.
  * Only pages that really exist go in here (a sitemap full of 404s hurts SEO).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -32,5 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       ...(combo.thumbnail && { images: [combo.thumbnail] }),
     })),
+    { url: absoluteUrl(routes.terms), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
   ];
 }
