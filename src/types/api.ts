@@ -179,3 +179,22 @@ export type CornerPopup = PopupRules & { image: string; link: string | null };
 
 /** Popups that are on, in the admin's order. */
 export type PopupsData = { modals: ModalPopup[]; corners: CornerPopup[] };
+
+/**
+ * A certificate's public page (/certificate/{token}). Dates are "YYYY-MM-DD".
+ * html: the certificate itself (its styles + the sheet), the same template as its PDF.
+ */
+export type CertificateView = {
+  certificate_no: string;
+  name: string;
+  course: string;
+  batch: string;
+  completed_on: string;
+  issued_on: string;
+  issuer: string;
+  /** this page's full address (what the QR code opens) */
+  url: string;
+  /** the PDF, from the API */
+  download_url: string;
+  html: string;
+};

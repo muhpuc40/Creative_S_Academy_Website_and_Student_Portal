@@ -35,7 +35,7 @@ export const siteConfig = {
     email: "support@creative-s-academy.com",
     call: "+8801796336330",
     telephone: "09649336330",
-    address: "Chattogram, Bangladesh",
+    address: "Sugandha 1 #kha House No 14, Chittagong, 4200",
   },
 
   // TODO: add your real page links. Empty links are hidden.
@@ -92,6 +92,8 @@ export const routes = {
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",
+  /** A certificate's public page, by its token (the link in its QR code): /certificate/k3x9... */
+  certificate: (token: string) => `/certificate/${token}`,
   /** For students and website visitors (affiliates and instructors have their own, on their sites). */
   terms: "/terms-of-service",
   privacy: "/privacy-policy",

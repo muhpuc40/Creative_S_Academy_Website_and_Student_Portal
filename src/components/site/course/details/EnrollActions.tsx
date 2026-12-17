@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EnrollLink } from "@/components/site/cart/EnrollLink";
-import { ArrowUpRightIcon, CheckIcon } from "@/components/ui/Icons";
+import { ShareIcon, CheckIcon } from "@/components/ui/Icons";
 import type { Offer } from "@/lib/offer";
 import { trackEvent } from "@/lib/pixel";
 
@@ -12,7 +12,13 @@ export function EnrollActions({ offer }: { offer: Offer }) {
   const value = offer.price?.final ?? 0;
 
   useEffect(() => {
-    trackEvent("ViewContent", { content_ids: [offer.pixelId], content_name: offer.title, content_type: "product", value, currency: "BDT" });
+    trackEvent("ViewContent", {
+      content_ids: [offer.pixelId],
+      content_name: offer.title,
+      content_type: "product",
+      value,
+      currency: "BDT",
+    });
   }, [offer.pixelId, offer.title, value]);
 
   const share = async () => {
@@ -36,16 +42,26 @@ export function EnrollActions({ offer }: { offer: Offer }) {
         item={offer.item}
         size="lg"
         className="flex-1 uppercase tracking-wide"
-        onClick={() => trackEvent("InitiateCheckout", { content_ids: [offer.pixelId], content_name: offer.title, value, currency: "BDT" })}
+        onClick={() =>
+          trackEvent("InitiateCheckout", {
+            content_ids: [offer.pixelId],
+            content_name: offer.title,
+            value,
+            currency: "BDT",
+          })
+        }
       />
       <button
         type="button"
         onClick={share}
         aria-label={copied ? "Link copied" : "Share this page"}
         title={copied ? "Link copied" : "Share this page"}
-        className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-ink transition hover:border-brand/40 hover:text-brand"
-      >
-        {copied ? <CheckIcon className="size-5 text-green-600" /> : <ArrowUpRightIcon className="size-5" />}
+        className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-ink transition hover:border-brand/40 hover:text-brand">
+        {copied ? (
+          <CheckIcon className="size-5 text-green-600" />
+        ) : (
+          <ShareIcon className="size-5" />
+        )}
       </button>
     </div>
   );
