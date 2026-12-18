@@ -77,8 +77,13 @@ export const routes = {
   dashboard: "/dashboard",
   myCourses: "/dashboard/courses",
   payments: "/dashboard/payments",
+  certificates: "/dashboard/certificates",
   /** An order's page, by its number (never the database id): /dashboard/payments/CSA-2611-0001 */
   order: (order: { order_no: string }) => `/dashboard/payments/${encodeURIComponent(order.order_no)}`,
+  support: "/dashboard/support",
+  newTicket: "/dashboard/support/new",
+  /** A support ticket's page, by its number: /dashboard/support/TKT-2612-0001 */
+  ticket: (ticketNo: string) => `/dashboard/support/${encodeURIComponent(ticketNo)}`,
   /** Live class Join button: records attendance, then opens the meeting (app/classes/[id]/join). */
   classJoin: (classId: number) => `/classes/${classId}/join`,
   /** An enrolled course's own pages, by the course slug: the overview, then its tabs. */
@@ -94,6 +99,7 @@ export const routes = {
   forgotPassword: "/forgot-password",
   /** A certificate's public page, by its token (the link in its QR code): /certificate/k3x9... */
   certificate: (token: string) => `/certificate/${token}`,
+  about: "/about-us",
   /** For students and website visitors (affiliates and instructors have their own, on their sites). */
   terms: "/terms-of-service",
   privacy: "/privacy-policy",

@@ -41,6 +41,7 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
         </div>
 
         <FooterColumn title="Explore">
+          <FooterLink href={routes.about}>About us</FooterLink>
           <FooterLink href={siteConfig.certificateSite}>
             Verify a certificate
           </FooterLink>

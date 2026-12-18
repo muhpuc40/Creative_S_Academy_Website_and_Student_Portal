@@ -26,7 +26,7 @@ export function CertificateSheet({ html }: { html: string }) {
   }, []);
 
   return (
-    <div ref={box} className="certificate-host relative aspect-[297/210] w-full overflow-hidden rounded-lg ring-1 ring-line">
+    <div ref={box} className="certificate-host relative aspect-[297/210] w-full overflow-hidden rounded-lg">
       {/* the site's own Poppins (the PDF uses the same font from the API) */}
       <style>{FONT_CSS}</style>
       <div

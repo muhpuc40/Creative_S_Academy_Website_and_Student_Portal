@@ -78,6 +78,22 @@ export async function studentChunk(path: string, request: Request, token: string
 }
 
 /**
+ * GET /api/v1/student{path} for a file (a support attachment): Laravel's answer as it is, body
+ * streamed, so a 5 MB image isn't held in memory. Never throws: an unreachable API comes back as 503.
+ */
+export async function studentFile(path: string, token: string): Promise<Response> {
+  try {
+    return await fetch(`${API_URL}/api/v1/student${path}`, {
+      headers: { Accept: "*/*", Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(60000),
+    });
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+}
+
+/**
  * Records a visit through an affiliate link: POST /api/v1/ref/{code}/click.
  * Laravel answers 200 either way; `tracked: false` = unknown, unapproved or suspended affiliate, or the
  * program is off. `visitorToken` (from an earlier visit) keeps one browser as one visitor.

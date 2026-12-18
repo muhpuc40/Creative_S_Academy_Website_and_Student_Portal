@@ -16,7 +16,6 @@ const LEGEND: Record<Tab, string> = { progress: "Live class", exams: "Exam", ass
 /**
  * The home page's tabs: In progress (courses + their live classes), Exams, Assignments. A tab with
  * nothing in it is left out (In progress always shows). The calendar marks the open tab's dates.
- * Certificates: a 4th tab, later.
  */
 export function HomeTabs({ courses }: { courses: DashboardCourse[] }) {
   const id = useId();

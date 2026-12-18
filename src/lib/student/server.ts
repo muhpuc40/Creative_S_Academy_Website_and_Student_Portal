@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fromOtherSite } from "@/lib/auth/respond";
 import { TOKEN_COOKIE } from "@/lib/auth/cookies";
-import { studentApi, studentChunk, type LaravelResponse } from "@/lib/auth/laravel";
+import { studentApi, studentChunk, studentFile, type LaravelResponse } from "@/lib/auth/laravel";
 
 /**
  * GET /api/v1/student{path} with the student's token, for server components.
@@ -69,4 +69,22 @@ export async function forwardChunk(request: Request, path: string): Promise<Resp
     return Response.json({ message: "Your session has ended. Please log in again.", expired: true }, { status: 401 });
   }
   return Response.json(res.data, { status: res.status, headers: res.offset !== null ? { "Upload-Offset": res.offset } : undefined });
+}
+
+/**
+ * For a route handler that hands the student one of their private files (a support attachment):
+ * streams Laravel's file with its type and name; anything else (not theirs, signed out) is a 404.
+ * Images open in the browser, other files download (Laravel decides, in Content-Disposition).
+ */
+export async function forwardFile(path: string): Promise<Response> {
+  const token = (await cookies()).get(TOKEN_COOKIE)?.value;
+  const res = token ? await studentFile(path, token) : null;
+  if (!res || !res.ok || !res.body) return new Response("Not found.", { status: 404 });
+
+  const headers = new Headers({ "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600" });
+  for (const name of ["content-type", "content-length", "content-disposition"]) {
+    const value = res.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Response(res.body, { status: 200, headers });
 }

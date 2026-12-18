@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AwardIcon, BellIcon, BookIcon, CalendarIcon, ClipboardIcon, ClockIcon, VideoIcon, WalletIcon } from "@/components/ui/Icons";
+import { AwardIcon, BellIcon, BookIcon, CalendarIcon, ChatIcon, ClipboardIcon, ClockIcon, VideoIcon, WalletIcon } from "@/components/ui/Icons";
 import { cn, timeAgo } from "@/lib/format";
 import type { StudentNotification } from "@/types/student";
 
@@ -25,6 +25,8 @@ const LOOKS: Record<string, Look> = {
   class_changed: { icon: CalendarIcon, tone: warn },
   class_cancelled: { icon: CalendarIcon, tone: bad },
   voucher_given: { icon: WalletIcon, tone: good },
+  support_replied: { icon: ChatIcon, tone: info },
+  certificate_issued: { icon: AwardIcon, tone: good },
 };
 
 /** Only a path on this site; anything else opens the notifications page. */

@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       ...(combo.thumbnail && { images: [combo.thumbnail] }),
     })),
+    { url: absoluteUrl(routes.about), changeFrequency: "yearly", priority: 0.4 },
     { url: absoluteUrl(routes.terms), changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
   ];

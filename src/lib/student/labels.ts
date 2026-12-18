@@ -1,4 +1,4 @@
-import type { InstallmentStatus, OrderStatus, Payment } from "@/types/student";
+import type { InstallmentStatus, OrderStatus, Payment, TicketStatus } from "@/types/student";
 
 type Badge = { label: string; className: string };
 
@@ -36,3 +36,10 @@ export function methodName(method: string, provider: string | null): string {
   if (provider) return provider;
   return method === "cash" ? "Cash" : method === "bank" ? "Bank transfer" : "Mobile banking";
 }
+
+/** A support ticket, in the student's words: open = waiting for support, answered = support replied. */
+export const ticketBadge: Record<TicketStatus, Badge> = {
+  open: { label: "Waiting for reply", className: amber },
+  answered: { label: "Answered", className: green },
+  closed: { label: "Closed", className: grey },
+};
