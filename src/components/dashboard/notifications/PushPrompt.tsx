@@ -44,17 +44,24 @@ export function PushPrompt() {
     setBusy(false);
   };
 
+  // Phone: icon + title on top, the text full width under them, then the two buttons side by side
+  // across the card. From sm up: icon | title over text | buttons, in one row.
   return (
-    <section className="relative flex flex-wrap items-center gap-4 rounded-2xl border border-brand/20 bg-soft p-5 pr-12">
-      <span className="bg-brand-gradient grid size-10 shrink-0 place-items-center rounded-xl text-white">
+    <section className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-2xl border border-brand/20 bg-soft p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4 sm:p-5 sm:pr-12">
+      <span className="bg-brand-gradient grid size-10 shrink-0 place-items-center rounded-xl text-white sm:row-span-2">
         <BellIcon className="size-5" />
       </span>
-      <div className="min-w-0 flex-1">
-        <h3 className="font-semibold text-ink">Don&apos;t miss a class or a result</h3>
-        <p className="mt-0.5 text-sm text-muted">Turn on browser notifications for payments, live classes, results and course access, even when this site is closed.</p>
+
+      <h3 className="pr-8 font-semibold leading-snug text-ink sm:self-end sm:pr-0">Don&apos;t miss a class or a result</h3>
+
+      <div className="col-span-2 mt-3 sm:col-span-1 sm:col-start-2 sm:mt-0.5 sm:self-start">
+        <p className="text-sm text-muted">
+          Turn on browser notifications for payments, live classes, results and course access, even when this site is closed.
+        </p>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       </div>
-      <div className="flex items-center gap-2">
+
+      <div className="col-span-2 mt-4 grid grid-cols-2 gap-2 sm:col-span-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:flex">
         <Button size="sm" onClick={turnOn} disabled={busy}>
           {busy ? "Turning on…" : "Turn on"}
         </Button>
@@ -62,7 +69,13 @@ export function PushPrompt() {
           Not now
         </Button>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink">
+
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Close"
+        className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink sm:right-3 sm:top-3"
+      >
         <CloseIcon className="size-4" />
       </button>
     </section>
