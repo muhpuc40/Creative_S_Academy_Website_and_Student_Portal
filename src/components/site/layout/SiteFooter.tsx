@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { MailIcon, MapPinIcon, PhoneIcon } from "@/components/ui/Icons";
 import { socialPlatform } from "@/components/ui/SocialIcons";
-import { routes, siteConfig } from "@/config/site";
+import { developer, routes, siteConfig } from "@/config/site";
 import type { Category } from "@/types/api";
 
 export function SiteFooter({ categories }: { categories: Category[] }) {
@@ -106,7 +106,10 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             <SmartLink href={routes.terms} className="hover:text-brand">Terms of Service</SmartLink>
             <SmartLink href={routes.privacy} className="hover:text-brand">Privacy Policy</SmartLink>
           </p>
-          <p>Developed By Minhaj Uddin Hassan</p>
+          <p>
+            Developed By{" "}
+            <SmartLink href={routes.developer} className="font-medium text-ink hover:text-brand">{developer.name}</SmartLink>
+          </p>
         </Container>
       </div>
     </footer>

@@ -60,6 +60,17 @@ export const siteConfig = {
   certificateSite: "https://certificate.creative-s-academy.com",
 } as const;
 
+/** Who built the website: the footer credit and the /developer page. */
+export const developer = {
+  name: "Minhaj Uddin Hassan",
+  role: "Software Developer",
+  location: "Chattogram, Bangladesh",
+  education: "Bachelor of Science (Engineering) in Computer Science and Engineering",
+  photo: "/minhaj-uddin-hassan.jpg",
+  portfolio: "https://minhaj.tech/",
+  linkedin: "https://www.linkedin.com/in/minhajuddinhassan/",
+} as const;
+
 /**
  * Every app URL in one place, so links change in a single file.
  * Pages marked "not built" will 404 until they exist.
@@ -103,4 +114,6 @@ export const routes = {
   /** For students and website visitors (affiliates and instructors have their own, on their sites). */
   terms: "/terms-of-service",
   privacy: "/privacy-policy",
+  /** Who built the website (linked from the footer). */
+  developer: "/developer",
 } as const;

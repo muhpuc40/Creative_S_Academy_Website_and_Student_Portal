@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/seo";
 
 /**
  * /sitemap.xml : the home page, /courses, every category, every published course, every combo on offer,
- * and the Terms of Service and Privacy Policy.
+ * and the About, Terms of Service, Privacy Policy and Developer pages.
  * Only pages that really exist go in here (a sitemap full of 404s hurts SEO).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -36,5 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl(routes.about), changeFrequency: "yearly", priority: 0.4 },
     { url: absoluteUrl(routes.terms), changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl(routes.developer), changeFrequency: "yearly", priority: 0.2 },
   ];
 }
