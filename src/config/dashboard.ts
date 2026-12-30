@@ -1,4 +1,4 @@
-import { AwardIcon, BookIcon, ChatIcon, HomeIcon, SettingsIcon, WalletIcon } from "@/components/ui/Icons";
+import { AwardIcon, BookIcon, ChatIcon, HomeIcon, MessagesIcon, SettingsIcon, WalletIcon } from "@/components/ui/Icons";
 
 // Student dashboard sidebar: only pages that exist (a link to a missing page would show "not found").
 // Add each planned page here when it is built: live classes, assignments, exams & results
@@ -6,6 +6,7 @@ import { AwardIcon, BookIcon, ChatIcon, HomeIcon, SettingsIcon, WalletIcon } fro
 export const dashboardNav = [
   { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
   { label: "My courses", href: "/dashboard/courses", icon: BookIcon },
+  { label: "Live chat", href: "/dashboard/live-chat", icon: MessagesIcon },
   { label: "Certificates", href: "/dashboard/certificates", icon: AwardIcon },
   { label: "Payments", href: "/dashboard/payments", icon: WalletIcon },
   { label: "Support", href: "/dashboard/support", icon: ChatIcon },

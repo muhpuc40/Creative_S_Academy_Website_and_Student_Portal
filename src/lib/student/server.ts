@@ -25,18 +25,20 @@ export async function studentGet(path: string): Promise<LaravelResponse> {
  * and passes Laravel's answer (data, or message + field errors) straight back to the browser.
  * A missing or rejected token answers 401 { expired: true }, so the page can send them to log in.
  * POST with a body by default; pass { method: "GET" } to read, or `form` for multipart (a photo).
+ * `allow403`: in Live chat 403 means "only group admins can do this", not "signed out".
  */
 export async function forwardToLaravel(
   request: Request,
   path: string,
-  payload: { body?: Record<string, unknown>; form?: FormData; method?: "GET" | "POST" | "PUT" } = {},
+  payload: { body?: Record<string, unknown>; form?: FormData; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; allow403?: boolean } = {},
 ): Promise<Response> {
   const blocked = fromOtherSite(request);
   if (blocked) return blocked;
 
   const token = (await cookies()).get(TOKEN_COOKIE)?.value;
-  const res = token ? await studentApi(path, { ...payload, token, from: request }) : null;
-  if (!res || res.status === 401 || res.status === 403) {
+  const { allow403 = false, ...rest } = payload;
+  const res = token ? await studentApi(path, { ...rest, token, from: request }) : null;
+  if (!res || res.status === 401 || (res.status === 403 && !allow403)) {
     return Response.json({ message: "Your session has ended. Please log in again.", expired: true }, { status: 401 });
   }
 

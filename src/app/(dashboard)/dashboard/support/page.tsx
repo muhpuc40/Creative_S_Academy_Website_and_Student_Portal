@@ -44,9 +44,6 @@ async function Tickets({ searchParams }: { searchParams: PageProps<"/dashboard/s
         </span>
         <p className="mt-4 font-semibold text-ink">No tickets yet</p>
         <p className="mt-1 text-sm text-muted">Stuck with something? Open a ticket and our team will reply here.</p>
-        <LinkButton href={routes.newTicket} className="mt-5">
-          Open a ticket
-        </LinkButton>
       </div>
     );
   }

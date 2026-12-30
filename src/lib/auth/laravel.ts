@@ -6,7 +6,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").rep
 export type LaravelResponse = { status: number; data: Record<string, unknown> };
 
 type Options = {
-  method?: "GET" | "POST" | "PUT";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: Record<string, unknown>;
   /** multipart (a photo upload); sent as is, instead of `body` */
   form?: FormData;
@@ -15,7 +15,7 @@ type Options = {
   from?: Request;
 };
 
-/** POST/GET/PUT /api/v1/student{path}. Never throws: an unreachable API comes back as status 503. */
+/** Any /api/v1/student{path}. Never throws: an unreachable API comes back as status 503. */
 export async function studentApi(path: string, { method = "POST", body, form, token, from }: Options = {}): Promise<LaravelResponse> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body && !form) headers["Content-Type"] = "application/json"; // FormData sets its own multipart boundary
@@ -90,6 +90,24 @@ export async function studentFile(path: string, token: string): Promise<Response
     });
   } catch {
     return new Response(null, { status: 503 });
+  }
+}
+
+/**
+ * GET /api/v1/student{path} for a chat picture or file: Laravel answers with a redirect to a signed link, which the
+ * browser then opens itself (videos can be played from any point that way). Null when there is none.
+ */
+export async function studentFileLink(path: string, token: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/v1/student${path}`, {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+    return res.status === 302 ? res.headers.get("location") : null;
+  } catch {
+    return null;
   }
 }
 
