@@ -19,7 +19,7 @@ const TABS: [Kind, string][] = [
   ["voice", "Voice"],
 ];
 
-/** Everything sent in the group by kind, or the student's starred messages. */
+/** Everything sent in the group by kind, or the user's starred messages. */
 export function FoundMessages({ starred, onBack, onClose, onDialog }: { starred: boolean; onBack: () => void; onClose: () => void; onDialog: OpenDialog }) {
   const { groupId, version } = useChat();
   const [kind, setKind] = useState<Kind>(starred ? "starred" : "media");

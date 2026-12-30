@@ -8,7 +8,7 @@ const CHECK_EVERY_MS = 60 * 1000;
 
 /**
  * The number of unread messages beside "Live chat" in the menu. Asked for once a minute while the tab is visible
- * and when the student comes back to it. On the chat page itself (`active`) the chat keeps it up to date.
+ * and when the user comes back to it. On the chat page itself (`active`) the chat keeps it up to date.
  */
 export function UnreadChats({ active }: { active: boolean }) {
   const unread = useUnreadChats();

@@ -7,7 +7,7 @@ import type { ChatMessage, MessageInfo } from "@/types/chat";
 import { Dialog } from "./Dialog";
 import { Face } from "./Face";
 
-/** Who has read one of the student's own messages, and when. */
+/** Who has read one of the user's own messages, and when. */
 export function MessageInfoDialog({ message, onClose }: { message: ChatMessage; onClose: () => void }) {
   const [info, setInfo] = useState<MessageInfo | "failed" | null>(null);
 

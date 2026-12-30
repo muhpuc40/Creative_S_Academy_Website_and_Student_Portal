@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BellOffIcon, PinIcon, SlidersIcon } from "@/components/ui/Icons";
+import { chatConfig } from "@/config/chat";
 import { groupPreview, listTime, typingText } from "@/lib/chat/text";
 import { loadGroups, openGroup, useChat } from "@/lib/chat/store";
 import { cn } from "@/lib/format";
@@ -9,7 +10,7 @@ import type { ChatGroup } from "@/types/chat";
 import { ChatSettingsDialog } from "./ChatSettingsDialog";
 import { Face } from "./Face";
 
-/** The student's groups: pinned ones first, then the newest activity. */
+/** The user's groups: pinned ones first, then the newest activity. */
 export function GroupList() {
   const { groups, failed, groupId, typists } = useChat();
   const [settings, setSettings] = useState(false);
@@ -45,7 +46,7 @@ export function GroupList() {
           </div>
         )}
         {groups && !shown.length && (
-          <p className="px-6 py-10 text-center text-sm text-muted">{groups.length ? "No group matches your search." : "You are not in a group yet. The academy adds you to your batch's group."}</p>
+          <p className="px-6 py-10 text-center text-sm text-muted">{groups.length ? "No group matches your search." : chatConfig.noGroups}</p>
         )}
         <ul>
           {shown.map((group) => (

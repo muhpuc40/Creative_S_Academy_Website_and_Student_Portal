@@ -9,7 +9,7 @@ import { Face } from "./Face";
 
 const MAX_GROUPS = 5;
 
-/** Sends a message on to other groups of the student, up to five at once. */
+/** Sends a message on to other groups of the user, up to five at once. */
 export function ForwardDialog({ message, onClose }: { message: ChatMessage; onClose: () => void }) {
   const { groups, error } = useChat();
   const [chosen, setChosen] = useState<number[]>([]);

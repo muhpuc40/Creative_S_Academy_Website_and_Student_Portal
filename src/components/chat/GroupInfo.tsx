@@ -13,7 +13,7 @@ import { Panel, panelInput, panelRow, SwitchRow } from "./Panel";
 const icon = "size-5 shrink-0 text-muted";
 const small = "h-8 rounded-full border border-line px-3 text-xs font-semibold hover:bg-soft";
 
-/** Picture, name, description, the student's own switches, and the members. */
+/** Picture, name, description, the user's own switches, and the members. */
 export function GroupInfo({ group, onView, onClose }: { group: ChatGroupDetail; onView: (view: PanelView) => void; onClose: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const created = dayName(group.created_at);

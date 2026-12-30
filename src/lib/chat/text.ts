@@ -1,6 +1,6 @@
 import type { ChatGroup, ChatMessage } from "@/types/chat";
 
-/** "3:45 PM", in the time of the student's own device */
+/** "3:45 PM", in the time of the user's own device */
 export function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }

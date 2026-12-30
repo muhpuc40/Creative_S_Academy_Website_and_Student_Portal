@@ -3,7 +3,7 @@
 import { chatApi, chunkUrl, ChatError } from "./client";
 
 /*
- * Sends one file up in pieces (chunkit, through /api/student/chat). A dropped connection is tried again a few
+ * Sends one file up in pieces (chunkit, through this site's route handler). A dropped connection is tried again a few
  * times; "Try again" later carries on from the last piece the server has.
  */
 

@@ -13,7 +13,7 @@ import { stopVoice } from "./voice";
 /*
  * Everything the Live chat page knows. New messages arrive live through Laravel Reverb; while there is no live
  * connection the page asks for them every few seconds instead. The components only show this state and call its
- * functions. It stays in memory while the student is on other pages, so coming back shows the groups at once.
+ * functions. It stays in memory while the user is on other pages, so coming back shows the groups at once.
  */
 
 const POLL_MS = 8000;
@@ -77,7 +77,7 @@ type State = {
   replyTo: ChatMessage | null;
   editing: ChatMessage | null;
   attachments: Attachment[];
-  /** of all groups; they go on while the student is on another page */
+  /** of all groups; they go on while the user is on another page */
   uploads: Upload[];
   error: string;
 };
@@ -173,7 +173,7 @@ export function stopChat() {
   set({ connected: false, online: {}, typists: [], ...nothingOpen });
 }
 
-/** Runs something for the student; what went wrong is shown above the text box. */
+/** Runs something for the user; what went wrong is shown above the text box. */
 async function act<T>(work: () => Promise<T>): Promise<T | undefined> {
   set({ error: "" });
   try {
@@ -215,7 +215,7 @@ function subscribe() {
     joined.delete(id);
   }
 
-  // who is active: a second channel per group, only while the student shows it too
+  // who is active: a second channel per group, only while the user shows it too
   for (const [id, channel] of joinedActive) {
     if (state.settings.show_active && wanted.get(id) === channel) continue;
     pusher.unsubscribe(activeChannel(channel));
@@ -262,7 +262,7 @@ function joinActive(id: number, name: string) {
 
 // ---------------------------------------------------------------------------- typing, from browser to browser
 
-/** Tells the others that the student is writing or recording. Call it as often as you like. */
+/** Tells the others that the user is writing or recording. Call it as often as you like. */
 export function tellTyping(kind: Typist["kind"] = "text") {
   const { detail, connected, settings, editing } = state;
   if (!connected || !settings.show_typing || !detail?.can.send || editing || Date.now() - toldAt < TYPING_EVERY_MS) return;
@@ -502,7 +502,7 @@ export async function submitText(body: string, mentions: number[]): Promise<bool
   return done === true;
 }
 
-/** Members to mention with @, without the student. */
+/** Members to mention with @, without the user. */
 export async function findPeople(q: string): Promise<Mentionable[]> {
   const { data } = await chatApi<{ data: Mentionable[] }>("GET", `/groups/${state.groupId}/members?q=${encodeURIComponent(q)}`);
   return data.filter((p) => p.id !== state.detail?.my_member_id).slice(0, 8);
@@ -583,7 +583,7 @@ export const saveGroup = (form: FormData) => changeGroup((path) => chatApi("POST
 export const togglePermission = (key: keyof ChatPermissions) =>
   changeGroup((path) => chatApi("PUT", `${path}/permissions`, { ...state.detail?.permissions, [key]: !state.detail?.permissions[key] }));
 
-/** Only for the student: mute, or pin the chat at the top of the list. */
+/** Only for the user: mute, or pin the chat at the top of the list. */
 export const toggleMine = (key: "is_muted" | "is_pinned") => changeGroup((path) => chatApi("PUT", `${path}/mine`, { [key]: !state.detail?.[key] }));
 
 export const setRole = (m: ChatMember) => changeGroup((path) => chatApi("PUT", `${path}/members/${m.id}/role`, { role: m.role === "admin" ? "member" : "admin" }));

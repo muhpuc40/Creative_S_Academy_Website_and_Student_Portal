@@ -1,6 +1,8 @@
 "use client";
 
-// Browser side of Live chat: talks only to this site's /api/student/chat route handler.
+import { chatConfig } from "@/config/chat";
+
+// Browser side of Live chat: talks only to this site's route handler (config/chat.ts).
 
 export class ChatError extends Error {
   constructor(
@@ -11,9 +13,9 @@ export class ChatError extends Error {
   }
 }
 
-const API = "/api/student/chat";
+const API = chatConfig.api;
 
-/** Sends JSON (or a form with a picture) and gives Laravel's answer; anything else is a ChatError with a text for the student. */
+/** Sends JSON (or a form with a picture) and gives Laravel's answer; anything else is a ChatError with a text for the user. */
 export async function chatApi<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: Record<string, unknown> | FormData): Promise<T> {
   let res: Response;
   try {

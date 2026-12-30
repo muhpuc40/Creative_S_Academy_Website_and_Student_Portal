@@ -11,7 +11,7 @@ const SETTINGS: [keyof ChatSettings, string, string][] = [
   ["show_read", "Read receipts", "Others see when you have read their messages"],
 ];
 
-/** What others see of the student. */
+/** What others see of the user. */
 export function ChatSettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, error } = useChat();
 
