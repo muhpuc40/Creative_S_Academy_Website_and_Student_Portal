@@ -42,8 +42,8 @@ export function LockNotice({ item, ctx }: { item: Pick<LearnItem, "reason" | "av
         </p>
       )}
       {item.reason === "previous_incomplete" && ctx.previousVideo && (
-        <LinkButton href={ctx.previousVideo.href} size="sm" className="mt-5">
-          Go to “{ctx.previousVideo.title}”
+        <LinkButton href={ctx.previousVideo.href} size="sm" className="mt-5 max-w-full">
+          <span className="truncate">Go to “{ctx.previousVideo.title}”</span>
         </LinkButton>
       )}
       {item.reason === "access_expired" && <RenewButton enrollmentId={ctx.enrollmentId} className="mt-5" />}

@@ -142,14 +142,14 @@ const onHistory = () => void openGroup(idFromUrl(), false);
 const onVisible = () => {
   if (document.hidden) return;
   markRead();
-  if (!state.connected) void refresh();
+  if (!state.connected) void refresh(false);
 };
 
 export function startChat() {
   const visit = ++running;
   window.addEventListener("popstate", onHistory);
   document.addEventListener("visibilitychange", onVisible);
-  timer = setInterval(() => !state.connected && !document.hidden && void refresh(), POLL_MS);
+  timer = setInterval(() => !state.connected && !document.hidden && void refresh(false), POLL_MS);
 
   void loadGroups().then((list) => {
     if (list?.live && visit === running) void connect(list.live, list.my_channel, visit);
@@ -195,7 +195,7 @@ async function connect(live: LiveConfig, myChannel: string, visit: number) {
   pusher = client;
   client.connection.bind("state_change", ({ current }: { current: string }) => {
     const back = current === "connected" && !state.connected;
-    set({ connected: current === "connected" });
+    set(current === "connected" ? { connected: true } : { connected: false, online: {}, typists: [] }); // offline: not known who is there
     if (back) void refresh(); // whatever was missed while offline
   });
   client
@@ -320,8 +320,8 @@ export async function loadGroups(): Promise<ChatGroupList | null> {
   }
 }
 
-/** The list, the open group and its newest messages again. */
-export async function refresh() {
+/** The list, the open group and its newest messages again. `changed` false: only asking, so open lists stay as they are unless there is news. */
+export async function refresh(changed = true) {
   await loadGroups();
   const id = state.groupId;
   if (!id) return;
@@ -340,7 +340,7 @@ export async function refresh() {
       messages: [...(page.has_more && overlaps ? older : []), ...page.data, ...cameMeanwhile(page)],
       hasMore: overlaps && older.length ? state.hasMore : page.has_more,
       loading: false,
-      version: state.version + 1,
+      version: state.version + (changed || (page.data.at(-1)?.id ?? 0) > latest ? 1 : 0),
       unseen: state.atBottom ? 0 : state.unseen + page.data.filter((m) => m.id > latest && !m.is_mine).length,
       toBottom: state.toBottom + (state.atBottom ? 1 : 0),
     });

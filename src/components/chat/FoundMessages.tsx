@@ -40,7 +40,8 @@ export function FoundMessages({ starred, onBack, onClose, onDialog }: { starred:
   const more = async () => {
     if (!shown) return;
     const page = await browseMessages(kind, shown.rows.at(-1)?.id).catch(() => null);
-    if (page) setFound({ kind, rows: [...shown.rows, ...page.data], more: page.has_more, failed: false });
+    // not when another tab was opened meanwhile
+    if (page) setFound((now) => (now === shown ? { kind, rows: [...shown.rows, ...page.data], more: page.has_more, failed: false } : now));
   };
 
   return (

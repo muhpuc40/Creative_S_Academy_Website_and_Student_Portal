@@ -8,7 +8,7 @@ export function ItemPager({ previous, next }: { previous: PagerLink | null; next
   if (!previous && !next) return null;
 
   return (
-    <nav aria-label="Previous and next" className="grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+    <nav aria-label="Previous and next" className="grid grid-cols-1 gap-3 border-t border-line pt-5 sm:grid-cols-2">
       {previous ? (
         <Link href={previous.href} className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand-purple">
           <ChevronLeftIcon className="size-5 shrink-0 text-muted group-hover:text-brand-purple" />

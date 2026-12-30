@@ -123,7 +123,8 @@ function Members({ group }: { group: ChatGroupDetail }) {
   const more = async () => {
     if (!list?.next) return;
     const page = await loadMembers(q.trim(), list.next).catch(() => null);
-    if (page) setList({ rows: [...list.rows, ...page.data.filter((m) => !list.rows.some((x) => x.id === m.id))], next: page.next_page, failed: false });
+    // not when another name was asked for meanwhile
+    if (page) setList((now) => (now === list ? { rows: [...list.rows, ...page.data.filter((m) => !list.rows.some((x) => x.id === m.id))], next: page.next_page, failed: false } : now));
   };
 
   return (
