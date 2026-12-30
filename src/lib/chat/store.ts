@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import type { ChatGroup, ChatGroupDetail, ChatGroupList, ChatMember, ChatMessage, ChatPage, ChatPermissions, ChatSettings, FoundPerson, LiveConfig, LiveMessage, MessageInfo } from "@/types/chat";
 import { chatApi, ChatError } from "./client";
 import { connectLive } from "./live";
+import { closeNotification, onChatNotification } from "./notify";
 import { duration } from "./text";
 import { setUnreadChats } from "./unread";
 import { uploadFile } from "./upload";
@@ -128,6 +129,7 @@ export function useChat(): State {
 let running = 0; // goes up with every start and stop: answers for an earlier visit are ignored
 let timer: ReturnType<typeof setInterval> | undefined;
 let soon: ReturnType<typeof setTimeout> | undefined;
+let stopListening = () => {};
 let pusher: Pusher | null = null;
 let joined = new Map<number, string>(); // group id -> channel
 let joinedActive = new Map<number, string>();
@@ -151,6 +153,11 @@ export function startChat() {
   document.addEventListener("visibilitychange", onVisible);
   timer = setInterval(() => !state.connected && !document.hidden && void refresh(false), POLL_MS);
 
+  stopListening = onChatNotification((id) => {
+    if (!state.connected) void refresh(false);
+    if (id === state.groupId && state.atBottom && !document.hidden) void closeNotification(id); // they are looking at it
+  });
+
   void loadGroups().then((list) => {
     if (list?.live && visit === running) void connect(list.live, list.my_channel, visit);
   });
@@ -163,6 +170,7 @@ export function stopChat() {
   document.removeEventListener("visibilitychange", onVisible);
   clearInterval(timer);
   clearTimeout(soon);
+  stopListening();
   pusher?.disconnect();
   pusher = null;
   joined = new Map();
@@ -470,6 +478,7 @@ function markRead() {
   const last = state.messages.at(-1)?.id;
   if (!id || !last || !state.atBottom || document.hidden || (readUpTo.get(id) ?? 0) >= last) return;
   readUpTo.set(id, last);
+  void closeNotification(id);
   if (state.groups) set({ groups: state.groups.map((g) => (g.id === id ? { ...g, unread: 0, mentioned: false } : g)) });
   chatApi("POST", `/groups/${id}/read`, { message_id: last }).then(loadGroupsSoon, () => readUpTo.delete(id));
 }

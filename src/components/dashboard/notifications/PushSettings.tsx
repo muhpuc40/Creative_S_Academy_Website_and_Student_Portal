@@ -61,7 +61,7 @@ export function PushSettingsCard() {
     unsupported: "This browser can't show notifications. Chrome, Edge, Firefox and Safari can.",
     "ios-install": IOS_STEPS,
     blocked: BLOCKED_STEPS,
-    off: "Get payments, live classes, results and course access news on this device, even when this site is closed.",
+    off: "Get payments, live classes, results, course access and chat messages on this device, even when this site is closed.",
     on: "You'll get notifications on this device, even when this site is closed.",
   }[push];
 

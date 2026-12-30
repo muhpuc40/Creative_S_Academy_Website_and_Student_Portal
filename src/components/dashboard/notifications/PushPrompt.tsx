@@ -56,7 +56,7 @@ export function PushPrompt() {
 
       <div className="col-span-2 mt-3 sm:col-span-1 sm:col-start-2 sm:mt-0.5 sm:self-start">
         <p className="text-sm text-muted">
-          Turn on browser notifications for payments, live classes, results and course access, even when this site is closed.
+          Turn on browser notifications for payments, live classes, results, course access and chat messages, even when this site is closed.
         </p>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       </div>

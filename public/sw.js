@@ -1,13 +1,17 @@
 // Creative S Academy service worker: browser notifications ONLY. No caching and no offline pages,
-// so it never changes how the website loads. Registered from the student dashboard when the
-// student turns notifications on (src/lib/notifications/push.ts).
+// so it never changes how the website loads. Registered when someone turns notifications on
+// (src/lib/notifications/push.ts). The same file is in the student website and in both panels;
+// only the next two lines differ.
 
+const API = "/api/student";
 const FALLBACK_URL = "/dashboard/notifications";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-// A message from Laravel (App\Jobs\SendWebPush): { id, kind, title, body, url }
+// A message from Laravel:
+//   the bell       { id, kind, title, body, url }           App\Jobs\SendWebPush
+//   a chat group   { kind: "chat", tag, title, body, url }   App\Jobs\SendChatPush
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -16,18 +20,22 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
 
+  const chat = data.kind === "chat";
+
   event.waitUntil(
-    Promise.all([
-      self.registration.showNotification(data.title || "Creative S Academy", {
+    (async () => {
+      await self.registration.showNotification(data.title || "Creative S Academy", {
         body: data.body || "",
         icon: "/icon-192.png",
         badge: "/badge-96.png",
-        tag: data.id || undefined, // the same message sent twice replaces itself
+        // the same message sent twice replaces itself; a chat group's newest message replaces the one before it
+        tag: data.tag || data.id || undefined,
+        renotify: chat && Boolean(data.tag), // ... and makes a sound again
         data: { id: data.id || null, url: sitePath(data.url) },
-      }),
-      // an open dashboard tab updates its bell at once
-      tellTabs({ type: "csa:notification", id: data.id || null }),
-    ]),
+      });
+      // open tabs update their bell, or their number of unread chats, at once
+      await tellTabs(chat ? { type: "csa:chat", tag: data.tag } : { type: "csa:notification", id: data.id || null });
+    })(),
   );
 });
 
@@ -40,7 +48,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       if (id) {
-        await fetch(`/api/student/notifications/${encodeURIComponent(id)}/read`, {
+        await fetch(`${API}/notifications/${encodeURIComponent(id)}/read`, {
           method: "POST",
           credentials: "same-origin",
           headers: { Accept: "application/json" },
@@ -62,11 +70,11 @@ self.addEventListener("notificationclick", (event) => {
 self.addEventListener("pushsubscriptionchange", (event) => {
   event.waitUntil(
     (async () => {
-      const res = await fetch("/api/student/push", { credentials: "same-origin", headers: { Accept: "application/json" } });
+      const res = await fetch(`${API}/push`, { credentials: "same-origin", headers: { Accept: "application/json" } });
       const { public_key: key } = await res.json();
       if (!key) return;
       const subscription = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(key) });
-      await fetch("/api/student/push", {
+      await fetch(`${API}/push`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
